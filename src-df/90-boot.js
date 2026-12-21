@@ -16,7 +16,8 @@ window.APP = APP;
   let dpr = FLAGS.lq ? 1 : (FLAGS.pr ? Math.max(0.5, Math.min(2, FLAGS.pr)) : Math.min(window.devicePixelRatio || 1, 1.75));
   let postOn = !FLAGS.raw;
   let dataOn = !FLAGS.noData;
-  let labelsOn = !FLAGS.noLabels;
+  /* 2.0 opens clean: the projected label layer is opt-in (or `?labels=1`). */
+  let labelsOn = Q.labels === "1" && Q.nolabels !== "1";
   let tourOn = false;
   let selectedZone = null;
   let hoverPick = null;
@@ -24,6 +25,11 @@ window.APP = APP;
   let started = false;
   let ready = false;
   let qualityDropped = false;
+  let shellMode = "cutaway";
+  let shellPrevPose = null;
+  let shellPrevLabel = "";
+  let shellPrevData = true;
+  let shellPrevLabels = true;
 
   /* ---------- camera rig ---------- */
   const HOME = { tx: 4, ty: 3, tz: 2, azim: -0.7, elev: 0.44, dist: 300, fov: 29 };
@@ -45,24 +51,27 @@ window.APP = APP;
       a: { tx: 0, ty: 5, tz: 6, azim: -0.86, elev: 0.5, dist: 352, fov: 31 },
       m: { tx: 3, ty: 4, tz: 3, azim: -0.76, elev: 0.47, dist: 322, fov: 30 },
       b: { tx: 6, ty: 3, tz: 0, azim: -0.62, elev: 0.42, dist: 286, fov: 28 } },
-    { zone: "Z01", zh: "原材料立库", en: "RAW STORE / AS-RS", dur: 10, split: 0.55,
+    { zone: "Z01", zh: "电芯与材料立库", en: "CELL & MATERIAL STORE", dur: 10, split: 0.55,
       m: { tx: -62, ty: 6, tz: 0, azim: -0.72, elev: 0.38, dist: 82, fov: 34 },
       b: { tx: -58, ty: 5.5, tz: 0, azim: -0.95, elev: 0.33, dist: 66, fov: 36 } },
-    { zone: "Z02", zh: "冲压线", en: "PRESS LINE", dur: 10, split: 0.5,
-      m: { tx: -30, ty: 4, tz: -20, azim: 0.44, elev: 0.15, dist: 36, fov: 42 },
-      b: { tx: -26, ty: 4.4, tz: -20, azim: 0.3, elev: 0.19, dist: 30, fov: 40 } },
-    { zone: "Z03", zh: "焊装车间", en: "BODY SHOP", dur: 10, split: 0.5,
+    { zone: "Z02", zh: "一体化压铸与冲压", en: "GIGA CASTING & STAMPING", dur: 10, split: 0.5,
+      m: { tx: -29.0, ty: 5.1, tz: -19.8, azim: 0.48, elev: 0.16, dist: 34, fov: 43 },
+      b: { tx: -26.0, ty: 5.1, tz: -19.2, azim: 0.30, elev: 0.16, dist: 29, fov: 43 } },
+    { zone: "Z03", zh: "车身焊装", en: "BODY-IN-WHITE", dur: 10, split: 0.5,
       m: { tx: -30, ty: 3, tz: 20, azim: 1.54, elev: 0.12, dist: 32, fov: 44 },
       b: { tx: -26, ty: 3.2, tz: 22, azim: 1.3, elev: 0.16, dist: 40, fov: 42 } },
     { zone: "Z04", zh: "涂装车间", en: "PAINT SHOP", dur: 9.5, split: 0.5,
       m: { tx: 2, ty: 3, tz: -18, azim: 0.0, elev: 0.12, dist: 31, fov: 42 },
       b: { tx: 3, ty: 3.4, tz: -19, azim: 0.3, elev: 0.16, dist: 36, fov: 40 } },
-    { zone: "Z05", zh: "总装线", en: "FINAL ASSEMBLY", dur: 10.5, split: 0.55,
-      m: { tx: 40, ty: 5, tz: 20, azim: -0.9, elev: 0.3, dist: 70, fov: 30 },
-      b: { tx: 44, ty: 4.6, tz: 20, azim: -1.1, elev: 0.26, dist: 62, fov: 32 } },
-    { zone: "Z06", zh: "检测发运", en: "EOL & DISPATCH", dur: 9.5, split: 0.5,
-      m: { tx: 68, ty: 4, tz: 21, azim: -1.55, elev: 0.11, dist: 30, fov: 42 },
-      b: { tx: 70, ty: 4.2, tz: 18, azim: -1.55, elev: 0.12, dist: 24, fov: 44 } },
+    { zone: "Z05", zh: "电池与电驱", en: "BATTERY & DRIVE UNIT", dur: 10, split: 0.5,
+      m: { tx: 3, ty: 3.0, tz: 17, azim: -1.50, elev: 0.28, dist: 24, fov: 44 },
+      b: { tx: 5, ty: 3.0, tz: 20, azim: -1.52, elev: 0.27, dist: 25, fov: 45 } },
+    { zone: "Z06", zh: "总装线", en: "FINAL ASSEMBLY", dur: 10.5, split: 0.55,
+      m: { tx: 40, ty: 3.0, tz: 20, azim: -1.35, elev: 0.28, dist: 26, fov: 44 },
+      b: { tx: 40, ty: 3.2, tz: 20, azim: -1.50, elev: 0.26, dist: 28, fov: 44 } },
+    { zone: "Z07", zh: "检测超充发运", en: "EOL, CHARGE & DISPATCH", dur: 9.5, split: 0.5,
+      m: { tx: 68, ty: 4, tz: 22, azim: -1.52, elev: 0.12, dist: 32, fov: 42 },
+      b: { tx: 71, ty: 4, tz: 24, azim: -1.45, elev: 0.14, dist: 26, fov: 44 } },
     { zone: "overview", zh: "升空", en: "PULL-UP", dur: 9, split: 0.62,
       m: { tx: 66, ty: 6, tz: 24, azim: -0.35, elev: 0.32, dist: 110, fov: 32 },
       b: { tx: 52, ty: 5, tz: 12, azim: -0.52, elev: 0.44, dist: 210, fov: 30 } },
@@ -230,6 +239,9 @@ window.APP = APP;
       ["buildProcess", "工艺产线"],
       ["buildLogistics", "物流系统"],
       ["buildAssembly", "总装线"],
+      /* Assembly builds the shared Model 3 car kit; EV (CHG-01) reuses
+         its stage-13 car geometry via window.DF_CAR for a consistent fleet. */
+      ["buildEV", "电池电驱与超充"],
       ["buildData", "数据层"],
     ];
     for (const [fn, label] of steps) {
@@ -277,6 +289,8 @@ window.APP = APP;
     compass: el("compassNeedle"), scaleLine: el("scaleLine"), scaleText: el("scaleText"),
     tourChapter: el("tourChapter"), tourIndex: el("tourIndex"), tourTitle: el("tourTitle"),
     tourSub: el("tourSub"), tourProgress: el("tourProgress"),
+    shellBtn: el("btnShell"),
+    hint: el("hint"), hintMain: el("hintMain"),
   };
 
   const zoneUi = {};
@@ -347,7 +361,7 @@ window.APP = APP;
 
   function buildZoneRail() {
     for (const z of ZONES) {
-      if (z.id === "Z07") continue;
+      if (z.id === "Z08") continue;
       const li = document.createElement("li");
       li.dataset.zone = z.id;
       li.innerHTML =
@@ -392,7 +406,7 @@ window.APP = APP;
   }
 
   function buildEnergyBars() {
-    const zs = ZONES.filter((z) => z.id !== "Z07");
+    const zs = ZONES.filter((z) => z.id !== "Z08");
     ui.energyBars.innerHTML = "";
     for (const z of zs) {
       const bar = document.createElement("i");
@@ -435,6 +449,7 @@ window.APP = APP;
   }
 
   function selectZone(zoneId, fly) {
+    if (shellMode === "full") setShellMode("cutaway", false, { keepCamera: true });
     const z = zoneById(zoneId);
     selectedZone = zoneId;
     document.body.classList.add("inspecting");
@@ -455,8 +470,72 @@ window.APP = APP;
     if (window.DATA && DATA.clearFocus) DATA.clearFocus();
   }
 
+  function updateShellButton() {
+    const b = ui.shellBtn;
+    if (!b) return;
+    const available = !!(window.FACTORY_SHELL && typeof window.FACTORY_SHELL.setMode === "function");
+    b.style.display = available ? "" : "none";
+    const full = shellMode === "full";
+    b.classList.toggle("on", full);
+    b.setAttribute("aria-pressed", full ? "true" : "false");
+    b.innerHTML = full ? "剖切<em>CUT</em>" : "完整<em>FULL</em>";
+    b.title = full ? "剖切进入车间 / CUTAWAY" : "查看完整厂房外观 / FULL SHELL";
+    if (ui.hintMain) {
+      ui.hintMain.textContent = shellMode === "full"
+        ? "按 S 或「剖切」进入车间 · 拖动旋转 · 滚轮缩放"
+        : "拖动 旋转 · 滚轮 缩放 · 点击 设备查看 · S 完整厂房";
+    }
+  }
+
+  /* Complete-building mode (build-model 2.0, Model 3 revision). 2.0 opens on the new
+     cutaway factory; the complete building is the second view. Entering
+     the shell closes interior UI state and parks the camera outside;
+     leaving restores the previous cutaway pose, labels and data state. */
+  function setShellMode(mode, instantSnap, opts) {
+    const api = window.FACTORY_SHELL;
+    if (!api || typeof api.setMode !== "function") return false;
+    const target = mode === "full" ? "full" : "cutaway";
+    if (target === shellMode) return false;
+    const o = opts || {};
+    if (target === "full") {
+      shellPrevPose = { tx: cam.tx, ty: cam.ty, tz: cam.tz, azim: cam.azim, elev: cam.elev, dist: cam.dist, fov: cam.fov };
+      shellPrevLabel = ui.viewName ? ui.viewName.textContent : "";
+      shellPrevData = dataOn;
+      shellPrevLabels = labelsOn;
+      setData(false);
+      setLabels(false);
+      if (tourOn) stopTour();
+      if (selectedZone) closeInspector();
+      showTooltip(null);
+      canvas.style.cursor = "";
+    }
+    api.setMode(target);
+    shellMode = target;
+    if (window.KIT2) KIT2.shellMode = target;
+    document.body.classList.toggle("shell-full", target === "full");
+    if (target === "full") {
+      if (api.exteriorView) applyGoal(api.exteriorView, !!instantSnap);
+      if (ui.viewName) ui.viewName.textContent = "完整厂房 · FULL SHELL";
+    } else {
+      setData(shellPrevData);
+      setLabels(shellPrevLabels);
+      if (!o.keepCamera) {
+        if (shellPrevPose) applyGoal(shellPrevPose, !!instantSnap);
+        if (ui.viewName) ui.viewName.textContent = shellPrevLabel || "总览 · OVERVIEW";
+      }
+    }
+    updateShellButton();
+    return true;
+  }
+
+  function toggleShell() {
+    if (!window.FACTORY_SHELL) return;
+    setShellMode(shellMode === "full" ? "cutaway" : "full");
+  }
+
   function selectView(name) {
     if (name === "overview") {
+      if (shellMode === "full") setShellMode("cutaway", false, { keepCamera: true });
       applyGoal(HOME);
       closeInspector();
       setActiveView("overview");
@@ -466,17 +545,21 @@ window.APP = APP;
     }
   }
 
-  function focusStation(id) {
+  function focusStation(id, instantSnap) {
     const st = SIM.station(id);
     if (!st) return;
-    applyGoal({
+    if (shellMode === "full") setShellMode("cutaway", false, { keepCamera: true });
+    const semantic = window.KIT2 ? KIT2.forStation(id) : null;
+    const anchor = semantic && semantic.anchors ? semantic.anchors.focus : null;
+    if (anchor) applyGoal(anchor, !!instantSnap);
+    else applyGoal({
       tx: st.beacon ? st.beacon.x : cam.tx,
       ty: st.beacon ? Math.max(2, st.beacon.y - 1.5) : cam.ty,
       tz: st.beacon ? st.beacon.z : cam.tz,
       azim: cam.azim + 0.22,
       elev: 0.3,
-      dist: 34,
-    });
+      dist: 26,
+    }, !!instantSnap);
     if (st.zone) {
       selectZone(st.zone, false);
       setActiveView(st.zone);
@@ -660,6 +743,7 @@ window.APP = APP;
   }
 
   function pickAt(e) {
+    if (shellMode === "full") return null;
     const p = pointerNdc(e);
     ndc.set(p.x, p.y);
     raycaster.setFromCamera(ndc, camera);
@@ -711,7 +795,7 @@ window.APP = APP;
         const p = [...drag.pointers.values()];
         const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
         if (drag.pinch > 0 && d > 0) {
-          goal.dist = clamp(goal.dist * (drag.pinch / d), 46, 470);
+          goal.dist = clamp(goal.dist * (drag.pinch / d), 18, 470);
         }
         drag.pinch = d;
         return;
@@ -761,7 +845,7 @@ window.APP = APP;
       e.preventDefault();
       idleTimer = 0;
       if (tourOn) stopTour();
-      goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.00105), 46, 470);
+      goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.00105), 18, 470);
       flying = false;
     }, { passive: false });
 
@@ -769,18 +853,20 @@ window.APP = APP;
       const k = e.key;
       if (k === "Escape") {
         if (tourOn) stopTour();
+        else if (shellMode === "full") setShellMode("cutaway");
         else closeInspector();
         return;
       }
       if (k === "f" || k === "F") { toggleFull(); return; }
       if (k === "h" || k === "H") { document.body.classList.toggle("ui-hidden"); return; }
       if (k === "b" || k === "B") { toggleLetterbox(); return; }
-      if (k === "l" || k === "L") { setLabels(!labelsOn); return; }
-      if (k === "d" || k === "D") { setData(!dataOn); return; }
+      if (k === "s" || k === "S") { toggleShell(); return; }
+      if (k === "l" || k === "L") { if (shellMode !== "full") setLabels(!labelsOn); return; }
+      if (k === "d" || k === "D") { if (shellMode !== "full") setData(!dataOn); return; }
       if (k === " ") { e.preventDefault(); setTour(!tourOn); return; }
       if (k === "0" || k === "o" || k === "O") { selectView("overview"); setActiveView("overview"); return; }
       const num = parseInt(k, 10);
-      if (num >= 1 && num <= 6) {
+      if (num >= 1 && num <= 7) {
         const z = ZONES[num - 1];
         if (z) { selectView(z.id); setActiveView(z.id); }
       }
@@ -800,7 +886,9 @@ window.APP = APP;
     el("btnData").addEventListener("click", () => setData(!dataOn));
     el("btnLabels").addEventListener("click", () => setLabels(!labelsOn));
     el("btnTour").addEventListener("click", () => setTour(!tourOn));
+    if (el("btnShell")) el("btnShell").addEventListener("click", () => toggleShell());
     el("btnReset").addEventListener("click", () => {
+      if (shellMode === "full") setShellMode("cutaway", false, { keepCamera: true });
       stopTour();
       applyGoal(HOME);
       closeInspector();
@@ -816,6 +904,7 @@ window.APP = APP;
         });
       });
     }
+    updateShellButton();
   }
 
   function handlePick(data) {
@@ -831,10 +920,13 @@ window.APP = APP;
     }
   }
   function focusStationFromPick(data) {
-    if (data.anchor) {
+    const anchor = data.id && window.KIT2 ? KIT2.anchorFor(data.id, "focus") : null;
+    if (anchor) {
+      applyGoal(anchor);
+    } else if (data.anchor) {
       applyGoal({
         tx: data.anchor.x, ty: Math.max(2, data.anchor.y - 1.5), tz: data.anchor.z,
-        azim: cam.azim + 0.2, elev: 0.3, dist: 34,
+        azim: cam.azim + 0.2, elev: 0.3, dist: 26,
       });
     }
     if (window.DATA && DATA.focus) DATA.focus(data);
@@ -933,7 +1025,10 @@ window.APP = APP;
     if (seekSec !== undefined && seekSec > 0) cinemaApplyAt(seekSec);
   }
   function setTour(on) {
-    if (on) startCinema(0);
+    if (on) {
+      if (shellMode === "full") setShellMode("cutaway", false, { keepCamera: true });
+      startCinema(0);
+    }
     else stopTour();
   }
   function stopTour() {
@@ -1012,6 +1107,7 @@ window.APP = APP;
     if (tourOn) cinemaTick(now);
 
     updateCamera(dt);
+    if (window.KIT2) KIT2.update(camera);
     renderer.info.reset();
     for (let i = 0; i < TICKS.length; i++) TICKS[i](SIM.t, dt);
     for (let i = 0; i < TICKS_LATE.length; i++) TICKS_LATE[i](SIM.t, dt);
@@ -1061,13 +1157,17 @@ window.APP = APP;
         stations: SIM.stations.length,
         alarms: SIM.alarms.filter((a) => a.active).length,
         view: selectedZone || "overview",
+        shell: shellMode,
+        models: window.KIT2 ? KIT2.models.size : 0,
+        closeGroups: window.KIT2 ? KIT2.details.length : 0,
         clock: clockStr(SIM.clock),
         output: SIM.output,
       };
       if (document.body.classList.contains("debug")) {
         const m = window.__METRICS__;
         ui.debug.textContent = "FPS " + m.fps + "  DRAW " + m.drawCalls + "  TRI " + (m.triangles / 1000).toFixed(0) +
-          "k  ST " + m.stations + "  DPR " + m.dpr + "\nBUILD " + (window.__BUILD_LOG__ || []).join(" | ");
+          "k  ST " + m.stations + "  MDL " + m.models + "  LOD " + m.closeGroups + "  SHELL " + m.shell +
+          "  DPR " + m.dpr + "\nBUILD " + (window.__BUILD_LOG__ || []).join(" | ");
       }
     }
     // degrade dpr once if struggling (real GPUs only)
@@ -1088,6 +1188,14 @@ window.APP = APP;
     if (!initRenderer()) return;
 
     buildScene();
+    if (window.KIT2) {
+      for (const st of SIM.stations) {
+        KIT2.registerModel({
+          id: st.id, zone: st.zone, title: st.name, kind: st.kind,
+          stationIds: [st.id], tags: ["station"],
+        });
+      }
+    }
     if (postOn && renderer) { /* post initialised in buildScene */ }
     // prime the simulation once so HUD and inspector read live values before the first frame
     SIM.frame(0.016);
@@ -1097,7 +1205,7 @@ window.APP = APP;
     applyGoal(v, true);
     if (Q.azim !== undefined) { goal.azim = cam.azim = parseFloat(Q.azim); }
     if (Q.elev !== undefined) { goal.elev = cam.elev = clamp(parseFloat(Q.elev), 0.05, 1.4); }
-    if (Q.dist !== undefined) { goal.dist = cam.dist = clamp(parseFloat(Q.dist), 30, 600); }
+    if (Q.dist !== undefined) { goal.dist = cam.dist = clamp(parseFloat(Q.dist), 14, 600); }
     if (Q.tx !== undefined) { goal.tx = cam.tx = parseFloat(Q.tx); }
     if (Q.ty !== undefined) { goal.ty = cam.ty = parseFloat(Q.ty); }
     if (Q.tz !== undefined) { goal.tz = cam.tz = parseFloat(Q.tz); }
@@ -1135,11 +1243,26 @@ window.APP = APP;
     }
     if (Q.sim !== undefined && SIM.speed !== parseFloat(Q.sim)) SIM.speed = parseFloat(Q.sim);
     if (ui.rates) ui.rates.querySelectorAll("button").forEach((b) => b.classList.toggle("on", parseFloat(b.dataset.rate) === SIM.speed));
+    /* 2.0 opens on the new cutaway factory so the new process/layout and
+       Model 3 line are visible immediately. `shell=full` is the explicit
+       route to the complete shell; `shell=cutaway` forces the interior. */
+    const shellIntent = Q.shell === "full" || Q.shell === "cutaway" ? Q.shell : null;
+    const startShell = shellIntent || "cutaway";
+    if (startShell === "full" && Q.tour !== "1" && Q.film !== "1" && Q.tourat === undefined && !Q.station) {
+      setShellMode("full", true);
+    }
+    if (Q.station && Q.tour !== "1" && Q.film !== "1" && Q.tourat === undefined) {
+      const sid = String(Q.station);
+      if (SIM.station(sid)) focusStation(sid, true);
+    }
 
     // expose for QA / console
     window.__APP__ = {
       selectView: selectView, selectZone: selectZone, focusStation: focusStation,
       setData: setData, setLabels: setLabels, setTour: setTour,
+      setShell: (mode) => setShellMode(mode),
+      toggleShell: toggleShell,
+      getShell: () => shellMode,
       cam: cam, goal: goal, applyGoal: applyGoal, SIM: SIM,
       tour: {
         isOn: () => tourOn,
@@ -1154,6 +1277,7 @@ window.APP = APP;
         letterbox: toggleLetterbox,
       },
       getRenderer: () => renderer, getScene: () => scene, getCamera: () => camera,
+      modelSummary: () => (window.KIT2 ? KIT2.summary() : null),
     };
 
     // pre-compile the heaviest materials once, then start

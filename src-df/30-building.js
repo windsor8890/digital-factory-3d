@@ -1,13 +1,15 @@
 /* ============================================================
-   30 · building — DF-01 数字工厂 / 总装车间 A
+   30 · building — DF-01 2.0 / GIGA FACTORY · MODEL 3 纯电轿车
    Painted concrete slab (procedural 4k floor art) · cutaway hall
    shell (N+E full height walls w/ cladding + ribbon windows, W
    cut at 7.5 m with 3 inbound dock doors, S low parapet) · steel
    columns / transverse trusses / purlins / skylight frames ·
-   hanging services + linear LED high-bays · Z07 support rooms
+   hanging services + linear LED high-bays · Z08 support rooms
    (glass control room, LV room, maintenance crib) · exterior
    apron, dock canopies, driveways, perimeter fence, light masts ·
    utility yard + energy pipe bridge · zone pick proxies.
+   The 2.0 complete shell (sawtooth roof, AS/RS glass tower,
+   operations centre, campus) is retained and rebranded for Model 3 2.0.
    Static only — mergeStatic() applied once at the end.
    ============================================================ */
 (function () {
@@ -31,6 +33,21 @@
 
   const B = {};        /* module-local materials */
   const PULSES = [];   /* glow sprites animated cheaply in one tick */
+
+  /* Complete-building state (retained previous 2.0 architecture, rebranded for Model 3 2.0).
+     The full shell is additive and hidden by default; the sectioned
+     south/west walls can then be removed as one merged group, so the two
+     modes never overlap. */
+  let SHELL_GROUP = null;
+  let CUT_GROUP = null;
+  let SHELL_READY = false;
+  const SHELL_STATE = { mode: "cutaway" };
+  const SHELL_EXTERIOR_VIEW = {
+    /* 2.0 hero: keeps the AS/RS tower left, sawtooth hall centre and
+       operations centre right, while bringing the east charging/delivery
+       row and the GIGA FACTORY main gate into the HUD-safe frame. */
+    tx: 18, ty: 7.0, tz: 32, azim: -0.58, elev: 0.32, dist: 310, fov: 32,
+  };
 
   /* ---------------- tiny local helpers ---------------- */
   function bx(g, w, h, d, x, y, z, mat, o) { return addBox(g, w, h, d, x, y, z, mat, o || {}); }
@@ -242,7 +259,9 @@
 
       /* ---------- zone boundaries + stencils ---------- */
       for (const zn of ZONES) {
-        if (zn.id === "Z07") continue;
+        /* Z08 is the hidden support block: no production-zone frame or
+           large stencil is painted for it in Model 3 2.0. */
+        if (zn.id === "Z08") continue;
         outset(zn.x0 + 0.6, zn.z0 + 0.6, zn.x1 - 0.6, zn.z1 - 0.6, 0.78, "rgba(228,182,84,0.96)", [2.4, 1.6]);
         outset(zn.x0 + 0.6, zn.z0 + 0.6, zn.x1 - 0.6, zn.z1 - 0.6, 0.16, "rgba(240,236,226,0.4)");
         /* corner ticks */
@@ -253,13 +272,17 @@
           line(c[0], c[1], c[0], c[1] + ex * c[3], 0.5, "rgba(222,174,74,1)");
         });
       }
+      /* Model 3 2.0: seven production zones, Z01–Z07 (the support block is Z08
+         and intentionally has no production floor frame/stencil). Stencil
+         positions follow the updated zone extents from ZONES. */
       const stencils = [
-        ["Z01", "原材料立库", "RAW STORE / AS-RS", -71.5, 27.6],
-        ["Z02", "冲压线", "PRESS LINE", -43.0, -31.2],
-        ["Z03", "焊装车间", "BODY SHOP", -43.0, 28.0],
+        ["Z01", "电芯与材料立库", "CELL & MATERIAL STORE", -63.0, 27.8],
+        ["Z02", "一体化压铸与冲压", "GIGA CASTING & STAMPING", -30.5, -30.0],
+        ["Z03", "车身焊装", "BODY-IN-WHITE", -32.0, 27.6],
         ["Z04", "涂装车间", "PAINT SHOP", 1.5, -30.6],
-        ["Z05", "总装线", "FINAL ASSEMBLY", 20.0, 29.4],
-        ["Z06", "检测发运", "EOL & DISPATCH", 66.0, 31.4],
+        ["Z05", "电池与电驱", "BATTERY & DRIVE UNIT", 3.0, 11.2],
+        ["Z06", "总装线", "FINAL ASSEMBLY", 21.0, 27.6],
+        ["Z07", "检测超充发运", "EOL, CHARGE & DISPATCH", 68.8, 29.4],
       ];
       for (const s of stencils) {
         fTxt(s[0], s[3], s[4], 5.2, "rgba(240,236,226,0.9)", { stroke: "rgba(228,182,84,0.75)", weight: 800 });
@@ -278,22 +301,25 @@
         chevron(x, -1.6, 1, 2.8, "rgba(228,182,84,0.94)");
         chevron(x, 1.6, -1, 2.8, "rgba(228,182,84,0.94)");
       }
-      fTxt("AGV 自动导引车 · KEEP CLEAR", -34, 6.3, 1.05, "rgba(222,174,74,0.72)", { weight: 600 });
-      fTxt("AGV 自动导引车 · KEEP CLEAR", 34, -6.3, 1.05, "rgba(222,174,74,0.72)", { weight: 600 });
+      /* AGV lane stays the central z∈[-3,3] spine; the keep-clear text sits
+         inside the aisle, not inside the new Z05 battery/drive footprint. */
+      fTxt("AGV 自动导引车 · KEEP CLEAR", -34, 4.9, 1.05, "rgba(222,174,74,0.72)", { weight: 600 });
+      fTxt("AGV 自动导引车 · KEEP CLEAR", 34, -4.9, 1.05, "rgba(222,174,74,0.72)", { weight: 600 });
 
       /* ---------- crosswalk at x ≈ 15 ---------- */
-      fillZone(13.1, -6.6, 16.9, 6.6, "rgba(240,236,226,0.22)");
+      /* Corridor between Z05 (x≤14) and Z06 (x≥17); shifted clear of Z05. */
+      fillZone(14.35, -6.6, 16.95, 6.6, "rgba(240,236,226,0.22)");
       for (let i = 0; i < 9; i++) {
         const z0 = -6.0 + i * 1.5;
-        fillZone(13.5, z0, 16.5, z0 + 1.0, "rgba(246,242,232,0.94)");
+        fillZone(14.65, z0, 16.65, z0 + 1.0, "rgba(246,242,232,0.94)");
       }
-      line(13.1, -6.6, 13.1, 6.6, 0.26, "rgba(246,242,232,0.85)");
-      line(16.9, -6.6, 16.9, 6.6, 0.26, "rgba(246,242,232,0.85)");
+      line(14.35, -6.6, 14.35, 6.6, 0.26, "rgba(246,242,232,0.85)");
+      line(16.95, -6.6, 16.95, 6.6, 0.26, "rgba(246,242,232,0.85)");
       /* second crossing on the west cross aisle x ≈ -48.5 */
-      fillZone(-50.4, -6.2, -46.6, 6.2, "rgba(240,236,226,0.20)");
+      fillZone(-49.85, -5.9, -47.15, 5.9, "rgba(240,236,226,0.20)");
       for (let i = 0; i < 8; i++) {
         const z0 = -5.6 + i * 1.5;
-        fillZone(-50.0, z0, -47.0, z0 + 0.95, "rgba(246,242,232,0.88)");
+        fillZone(-49.45, z0, -47.55, z0 + 0.95, "rgba(246,242,232,0.88)");
       }
 
       /* ---------- hazard chevrons at all dock doors ---------- */
@@ -361,9 +387,10 @@
         });
         if (opt.label) fTxt(opt.label, cx, cz + fd / 2 - 0.6, 0.9, "rgba(240,236,226,0.55)", { weight: 700, font: FONT_MONO });
       };
-      /* press line footings (Z02, z = -20) */
-      for (const pxx of AX.pressLine.xs) footing(pxx, AX.pressLine.z, 8.2, 6.4, { label: "PR" });
-      fTxt("冲压线 · PRESS LINE", -28.5, -27.2, 1.25, "rgba(222,174,74,0.8)", { weight: 700 });
+      /* Z02 machine bay pads (GIGA casting + compact stamping line). The
+         retained 2.0 press-line grid is kept as neutral floor pads; zone
+         stencil above carries the current wording. */
+      for (const pxx of AX.pressLine.xs) footing(pxx, AX.pressLine.z, 8.2, 6.4);
       /* weld cell footings (z = 14 / 26) */
       for (const c of AX.weldCells) footing(c.x, c.z, 8.6, 7.0, { label: "WB" });
       /* assembly line station ticks */
@@ -374,8 +401,8 @@
           line(x, ln.z + 2.6, x, ln.z + 3.6, 0.2, "rgba(240,236,226,0.6)");
         }
       }
-      fTxt("总装线 A · FINAL ASSEMBLY LINE A", 40, 16.4, 1.0, "rgba(240,236,226,0.5)", { weight: 600 });
-      fTxt("总装线 B · FINAL ASSEMBLY LINE B", 40, 32.4, 1.0, "rgba(240,236,226,0.5)", { weight: 600 });
+      fTxt("Z06 总装线 A · FINAL ASSEMBLY A", 40, 16.4, 1.0, "rgba(240,236,226,0.5)", { weight: 600 });
+      fTxt("Z06 总装线 B · FINAL ASSEMBLY B", 40, 32.4, 1.0, "rgba(240,236,226,0.5)", { weight: 600 });
       /* paint booth footprint */
       const pb = AX.paintBooth;
       outset(pb.x0, pb.z0, pb.x1, pb.z1, 0.5, "rgba(64,58,48,0.85)");
@@ -383,13 +410,13 @@
       for (const c of [[pb.x0, pb.z0], [pb.x1, pb.z0], [pb.x0, pb.z1], [pb.x1, pb.z1]]) {
         fillZone(c[0] - 1.3, c[1] - 1.3, c[0] + 1.3, c[1] + 1.3, "rgba(214,176,62,0.62)");
       }
-      fTxt("涂装车间 · PAINT SHOP", 2, pb.z1 - 1.6, 1.15, "rgba(222,174,74,0.85)", { weight: 700 });
-      /* EOL / light tunnel footing */
+      fTxt("Z04 涂装车间 · PAINT SHOP", 2, pb.z1 - 1.6, 1.15, "rgba(222,174,74,0.85)", { weight: 700 });
+      /* Z07 EOL / charge-test footing (interior charge test is owned by the EV module) */
       outset(62.6, 8.2, 75.4, 16.0, 0.32, "rgba(64,58,48,0.8)");
       /* inbound dock approach lanes */
       fTxt("INBOUND · 收货", -75.6, 15.0, 0.8, "rgba(222,174,74,0.85)", { weight: 600, rot: -PI / 2 });
 
-      /* ---------- oil stains near the press line ---------- */
+      /* ---------- oil stains near the casting / stamping bays ---------- */
       ctx.save();
       for (let i = 0; i < 26; i++) {
         const bx0 = -45 + R() * 34, bz0 = -25 + R() * 11;
@@ -401,7 +428,7 @@
         ctx.fillStyle = g;
         ctx.fillRect(X(bx0) - rad * px, Z(bz0) - rad * pz, rad * 2 * px, rad * 2 * pz);
       }
-      /* a couple of tire streaks by the presses */
+      /* a couple of tyre streaks by the casting / stamping bays */
       ctx.strokeStyle = "rgba(34,29,23,0.13)";
       ctx.lineWidth = 0.28 * px;
       for (let i = 0; i < 7; i++) {
@@ -464,7 +491,7 @@
       };
       cover(-60, 21.5, 0.4); cover(22, -14.5, 0.4); cover(52, 6.5, 0.36); cover(-30, 16, 0.36);
 
-      /* ---------- hero floor graphic: DF-01 ---------- */
+      /* ---------- hero floor graphic: DF-01 2.0 / GIGA FACTORY ---------- */
       ctx.save();
       ctx.translate(X(1.2), Z(29.8));
       ctx.textAlign = "center";
@@ -475,15 +502,23 @@
       ctx.strokeStyle = "rgba(240,236,226,0.30)";
       ctx.lineWidth = 3;
       ctx.strokeRect(-MW(7.4), -MZ(3.8), MW(14.8), MZ(7.6));
-      ctx.fillStyle = "rgba(242,238,228,0.82)";
-      ctx.font = "800 " + Math.round(5.2 * pz) + "px " + FONT_CJK;
-      ctx.fillText("DF-01", 0, -1.35 * pz);
-      ctx.fillStyle = "rgba(222,174,74,0.92)";
-      ctx.font = "600 " + Math.round(1.06 * pz) + "px " + FONT_CJK;
-      ctx.fillText("数字工厂 · 总装车间 A · DIGITAL FACTORY", 0, 1.9 * pz);
-      ctx.fillStyle = "rgba(242,238,228,0.48)";
-      ctx.font = "400 " + Math.round(0.72 * pz) + "px " + FONT_MONO;
-      ctx.fillText("CELL 01 / 02 / 03 / 04 / 05 / 06", 0, 3.1 * pz);
+      /* fit each line to the painted border so the new typography never
+         spills over the surrounding production zones */
+      const fitFloor = (str, weight, baseM, maxM, color, y, font) => {
+        let fs = Math.round(baseM * pz);
+        const f = font || FONT_CJK;
+        ctx.font = weight + " " + fs + "px " + f;
+        while (fs > 10 && ctx.measureText(str).width > MW(maxM)) {
+          fs -= 1;
+          ctx.font = weight + " " + fs + "px " + f;
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, 0, y);
+      };
+      fitFloor("DF-01 2.0", 800, 5.0, 14.2, "rgba(242,238,228,0.84)", -1.35 * pz);
+      fitFloor("MODEL 3 纯电轿车 · GIGA FACTORY", 600, 1.06, 14.4, "rgba(222,174,74,0.95)", 1.9 * pz);
+      fitFloor("Z01 → Z07 · 7 PRODUCTION ZONES · 2.0", 400, 0.72, 14.6,
+        "rgba(242,238,228,0.52)", 3.1 * pz, FONT_MONO);
       ctx.restore();
 
       /* directional floor arrows near the cross aisles */
@@ -530,27 +565,44 @@
   /* ============================================================
      2 · SIGN ATLAS — one texture / one material for every board
      ============================================================ */
+  const SIGN_FOOTER = "DF-01 2.0 · MODEL 3 · GIGA FACTORY";
   const SIGN_SLOTS = [
-    { title: "DF-01", sub: "总装车间 A · FINAL ASSEMBLY HALL", big: 1, bg: "#15181b" },
+    /* Model 3 2.0 brand / process boards; previous 2.0 zone wording is replaced with the
+       seven production zones of MODEL-2.0.md. Z08 is support-only. */
+    { title: "DF-01 2.0", sub: "MODEL 3 纯电轿车 · GIGA FACTORY", big: 1, bg: "#15181b" },
     { title: "安全第一", sub: "SAFETY FIRST · 0 ACCIDENTS · 安全生产 人人有责", acc: "#9ed6b4", bg: "#121d17" },
     { title: "紧急疏散", sub: "EVACUATION · EXIT 01 / 02  →", acc: "#f2a73b", bg: "#1b1710", arrow: "r" },
-    { title: "冲压线", sub: "PRESS LINE · Z02  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
-    { title: "焊装车间", sub: "BODY SHOP · Z03  ←", acc: "#f2a73b", bg: "#191b1e", arrow: "l" },
+    { title: "一体化压铸与冲压", sub: "GIGA CASTING & STAMPING · Z02  →", acc: "#f2a73b", bg: "#191b1e" },
+    { title: "车身焊装", sub: "BODY-IN-WHITE · Z03  ←", acc: "#f2a73b", bg: "#191b1e", arrow: "l" },
     { title: "涂装车间", sub: "PAINT SHOP · Z04  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
-    { title: "总装线", sub: "FINAL ASSEMBLY · Z05  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
-    { title: "检测发运", sub: "EOL & DISPATCH · Z06  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
+    { title: "总装线", sub: "FINAL ASSEMBLY · Z06  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
+    { title: "检测超充发运", sub: "EOL, CHARGE & DISPATCH · Z07  →", acc: "#f2a73b", bg: "#191b1e" },
     { title: "能源入口", sub: "ENERGY ENTRY · 高压危险", acc: "#ffb35c", bg: "#1d1409", haz: 1 },
     { title: "收货区", sub: "INBOUND · DOCK D1 – D3  ←", acc: "#f2a73b", bg: "#171a1c", arrow: "l" },
     { title: "发货区", sub: "OUTBOUND · DOCK D4 – D5  →", acc: "#f2a73b", bg: "#171a1c", arrow: "r" },
-    { title: "电气 / LV", sub: "ELECTRICAL ROOM · 闲人免进", acc: "#e8c26a", bg: "#17191c", haz: 1 },
-    { title: "维护间", sub: "MAINTENANCE CRIB", acc: "#c9cfd2", bg: "#17191c" },
-    { title: "控制室", sub: "CONTROL ROOM · AUTHORIZED ONLY", acc: "#9ed6b4", bg: "#131c19" },
+    { title: "电气 / LV", sub: "Z08 · ELECTRICAL ROOM · 闲人免进", acc: "#e8c26a", bg: "#17191c", haz: 1 },
+    { title: "维护间", sub: "Z08 · MAINTENANCE CRIB", acc: "#c9cfd2", bg: "#17191c" },
+    { title: "控制室", sub: "Z08 · CONTROL ROOM · AUTHORIZED ONLY", acc: "#9ed6b4", bg: "#131c19" },
     { title: "能源站", sub: "UTILITY YARD · 10 kV", acc: "#e8c26a", bg: "#17191c", haz: 1 },
-    { title: "数字工厂", sub: "DIGITAL TWIN · DF-01 · 数字孪生", acc: "#f2a73b", bg: "#15181b" },
+    { title: "GIGA FACTORY", sub: "DF-01 2.0 · MODEL 3 纯电轿车 · 数字孪生", acc: "#f2a73b", bg: "#15181b" },
+    /* retained previous 2.0 campus / signature-tower boards, rebranded for Model 3 2.0 */
+    { title: "AS/RS", sub: "高架库 · HIGH-BAY WAREHOUSE · 23.2 m", acc: "#f2a73b", bg: "#11171a" },
+    { title: "运营中心", sub: "OPERATIONS CENTER · GIGA FACTORY 2.0", acc: "#9ed6b4", bg: "#141a1b" },
+    { title: "GIGA FACTORY", sub: "DF-01 2.0 · MODEL 3 纯电轿车 · 数字工厂", big: 1, acc: "#f2a73b", bg: "#15181b" },
+    { title: "物流区", sub: "LOGISTICS · DOCK D1–D5 · 24H", acc: "#f2a73b", bg: "#171a1c" },
+    { title: "访客停车", sub: "VISITOR PARKING · SOLAR CANOPY", acc: "#9ed6b4", bg: "#121a19" },
+    { title: "员工停车", sub: "STAFF PARKING · P1 / P2", acc: "#9fb6c2", bg: "#15191c" },
+    { title: "门卫", sub: "GATEHOUSE · SECURITY · 24H", acc: "#f2a73b", bg: "#181a1d" },
+    /* 2.0 product billboard + exterior charging/delivery plaza */
+    { title: "MODEL 3", sub: "纯电轿车 · GIGA FACTORY · DF-01 2.0", big: 1, acc: "#f2a73b", bg: "#15181b" },
+    { title: "超充交付", sub: "SUPERCHARGING DELIVERY · MODEL 3", acc: "#7ee0b0", bg: "#121b19" },
+    /* Model 3 2.0 new central zone board */
+    { title: "电池与电驱", sub: "BATTERY & DRIVE UNIT · Z05  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
   ];
+  const SIGN_ROWS = Math.ceil(SIGN_SLOTS.length / 8);
 
   function makeSignAtlas() {
-    const W = 4096, H = 512, SW = 512, SH = 256;
+    const W = 4096, H = 256 * SIGN_ROWS, SW = 512, SH = 256;
     const tex = canvasTexture(W, H, (ctx) => {
       for (let i = 0; i < SIGN_SLOTS.length; i++) {
         const s = SIGN_SLOTS[i];
@@ -590,18 +642,31 @@
           }
           ctx.restore();
         }
-        /* title + sub */
+        /* title + sub: auto-fit to the cell; keep clear of the hazard tick
+           field and direction chevrons so the longer 3.0 names stay legible. */
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
+        const titleMax = SW - 70 - (s.haz ? 100 : 0) - (s.arrow ? 90 : 0);
+        let tSize = s.big ? 108 : 84;
+        ctx.font = "700 " + tSize + "px " + FONT_CJK;
+        while (tSize > 38 && ctx.measureText(s.title).width > titleMax) {
+          tSize -= 2;
+          ctx.font = "700 " + tSize + "px " + FONT_CJK;
+        }
         ctx.fillStyle = "#ece7dd";
-        ctx.font = "700 " + (s.big ? 108 : 84) + "px " + FONT_CJK;
         ctx.fillText(s.title, 34, s.big ? 104 : 96);
+        const subMax = SW - 70 - (s.haz ? 100 : 0);
+        let sSize = s.sub.length > 38 ? 21 : 27;
+        ctx.font = "400 " + sSize + "px " + FONT_MONO;
+        while (sSize > 12 && ctx.measureText(s.sub).width > subMax) {
+          sSize -= 1;
+          ctx.font = "400 " + sSize + "px " + FONT_MONO;
+        }
         ctx.fillStyle = s.acc || "rgba(242,167,59,0.92)";
-        ctx.font = "400 " + (s.sub.length > 38 ? 21 : 27) + "px " + FONT_MONO;
         ctx.fillText(s.sub, 36, 184);
         ctx.fillStyle = "rgba(236,231,221,0.32)";
         ctx.font = "400 18px " + FONT_MONO;
-        ctx.fillText("DF-01 · 总装车间 A", 36, SH - 32);
+        ctx.fillText(SIGN_FOOTER, 36, SH - 32);
         /* direction chevrons */
         if (s.arrow && !s.haz) {
           ctx.strokeStyle = "rgba(242,167,59,0.85)";
@@ -622,7 +687,7 @@
       }
     }, { srgb: true });
     return new T.MeshStandardMaterial({
-      map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.42,
+      map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.50,
       roughness: 0.55, metalness: 0.08, envMapIntensity: 0.7,
     });
   }
@@ -632,7 +697,7 @@
     const m = plane(g, w, h, x, y, z, B.signs, rotY ? { rotY: rotY } : {});
     const col = slot % 8, row = (slot / 8) | 0;
     const u0 = col / 8, u1 = (col + 1) / 8;
-    const v1 = 1 - row / 2, v0 = 1 - (row + 1) / 2;
+    const v1 = 1 - row / SIGN_ROWS, v0 = 1 - (row + 1) / SIGN_ROWS;
     const uv = m.geometry.attributes.uv;
     uv.setXY(0, u0, v1); uv.setXY(1, u1, v1);
     uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
@@ -695,6 +760,51 @@
       map: winTex, color: 0xc2d2da, roughness: 0.2, metalness: 0.3,
       envMapIntensity: 1.2, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: 0.45,
     });
+    /* Full-shell cladding and glazing use the same source images at a
+       metre-scaled UV density; they only differ in repeat so the larger
+       new volumes do not stretch the existing facade rhythm. */
+    B.shellClad = new T.MeshStandardMaterial({
+      map: cloneTex(TEX.wallPanel, 1, 1), color: 0xe2e1dc,
+      roughness: 0.58, metalness: 0.20, envMapIntensity: 0.95,
+    });
+    B.shellWindow = new T.MeshStandardMaterial({
+      map: cloneTex(winTex, 1, 1), color: 0xd0dde3,
+      roughness: 0.22, metalness: 0.3, envMapIntensity: 1.15,
+      emissiveMap: cloneTex(winTex, 1, 1), emissive: 0xfff2dd, emissiveIntensity: 0.68,
+    });
+    /* Current 2.0 retained previous signature volumes: a tinted curtain wall that lets the
+       high-bay racking show through, a dark coated-metal sawtooth roof, and
+       a photovoltaic surface for the campus canopies. */
+    B.curtainGlass = new T.MeshStandardMaterial({
+      color: 0x1b2d36, roughness: 0.07, metalness: 0.42, envMapIntensity: 1.65,
+      transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false,
+    });
+    B.roofMetal = new T.MeshStandardMaterial({
+      map: cloneTex(TEX.steel, 1, 1), color: 0x6d757a,
+      roughness: 0.50, metalness: 0.38, envMapIntensity: 0.9, side: T.DoubleSide,
+    });
+    const solarTex = canvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#0b1a27"; ctx.fillRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "rgba(100,150,190,0.34)");
+      g.addColorStop(0.52, "rgba(20,42,62,0.06)");
+      g.addColorStop(1, "rgba(150,180,200,0.18)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(170,195,212,0.42)"; ctx.lineWidth = 2;
+      for (let i = 0; i <= 8; i++) {
+        ctx.beginPath(); ctx.moveTo((i * w) / 8, 0); ctx.lineTo((i * w) / 8, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, (i * h) / 8); ctx.lineTo(w, (i * h) / 8); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(215,230,238,0.20)";
+      ctx.fillRect(0, 0, w, 2);
+    });
+    B.solar = new T.MeshStandardMaterial({
+      map: solarTex, color: 0x627888, roughness: 0.38, metalness: 0.30, envMapIntensity: 0.65,
+    });
+    B.towerLight = new T.MeshStandardMaterial({
+      color: 0x2a1b0b, emissive: 0xffb066, emissiveIntensity: 1.3,
+      roughness: 0.45, metalness: 0.10,
+    });
     B.steel = new T.MeshStandardMaterial({
       map: cloneTex(TEX.steel, 5, 2), color: 0x9ba2a7,
       roughness: 0.46, metalness: 0.34, envMapIntensity: 0.85,
@@ -753,15 +863,15 @@
   /* ============================================================
      5 · HALL SHELL — walls, structure, services, signage
      ============================================================ */
-  function buildShell(g) {
-    buildWalls(g);
+  function buildShell(g, cutG) {
+    buildWalls(g, cutG);
     buildStructure(g);
     buildServices(g);
-    buildWallSigns(g);
+    buildWallSigns(g, cutG);
   }
 
   /* ---- full-height north + east walls, west cut wall, south parapet ---- */
-  function buildWalls(g) {
+  function buildWalls(g, cutG) {
     /* ---------------- north wall (z = -40), full 15.8 m ---------------- */
     const nz = HZ0 - WALL_T / 2;
     bx(g, 156.4, 8.5, WALL_T, 0, 4.25, nz, B.wallInner, {});
@@ -799,40 +909,43 @@
       bx(g, 0.16, 3.1, 0.09, HX1 - 0.1, 10.0, z, B.steel, { cast: false });
     }
 
-    /* ---------------- west wall (x = -78) CUT at 7.5 m ---------------- */
+    /* ---------------- west wall (x = -78) CUT at 7.5 m ----------------
+       The lower section walls live in their own merged group so the full
+       shell can replace them cleanly without duplicating cladding. */
+    const cg = cutG || g;
     const wz = HX0 + WALL_T / 2;
-    bxB(g, WALL_T, 7.5, 80.4, wz, 0, 0, MAT.slabSide, {});
-    bxB(g, 1.0, 0.62, 80.6, wz, 0, 0, MAT.concreteDark, { cast: false });
-    plane(g, 80.4, 6.8, WEST_FACE - 0.03, 4.0, 0, B.wallPanel, { rotY: -PI / 2 });
-    plane(g, 80.4, 7.5, HX0 + 0.02, 3.75, 0, B.wallInner, { rotY: PI / 2 });
+    bxB(cg, WALL_T, 7.5, 80.4, wz, 0, 0, MAT.slabSide, {});
+    bxB(cg, 1.0, 0.62, 80.6, wz, 0, 0, MAT.concreteDark, { cast: false });
+    plane(cg, 80.4, 6.8, WEST_FACE - 0.03, 4.0, 0, B.wallPanel, { rotY: -PI / 2 });
+    plane(cg, 80.4, 7.5, HX0 + 0.02, 3.75, 0, B.wallInner, { rotY: PI / 2 });
     /* clean sectioned cap: concrete + steel edge flashing */
-    bx(g, 0.98, 0.32, 80.6, -78.25, 7.66, 0, MAT.concreteDark, { cast: false });
-    bx(g, 1.06, 0.09, 80.6, -78.25, 7.86, 0, MAT.galv, { cast: false });
+    bx(cg, 0.98, 0.32, 80.6, -78.25, 7.66, 0, MAT.concreteDark, { cast: false });
+    bx(cg, 1.06, 0.09, 80.6, -78.25, 7.86, 0, MAT.galv, { cast: false });
     /* cut-edge reveal strip on the interior face */
-    bx(g, 0.06, 0.16, 80.4, HX0 - 0.03, 7.42, 0, B.steel, { cast: false });
+    bx(cg, 0.06, 0.16, 80.4, HX0 - 0.03, 7.42, 0, B.steel, { cast: false });
     /* exterior girts, downpipes and louvres so the facade reads from outside */
     for (const y of [1.75, 3.35, 4.95, 6.55]) {
-      bx(g, 0.09, 0.14, 80.2, WEST_FACE - 0.1, y, 0, B.steel, { cast: false });
+      bx(cg, 0.09, 0.14, 80.2, WEST_FACE - 0.1, y, 0, B.steel, { cast: false });
     }
     for (const z of [-36, -12, 12, 36]) {
-      bx(g, 0.15, 7.2, 0.15, WEST_FACE - 0.12, 3.6, z, MAT.galv, { cast: false });
-      bx(g, 0.34, 0.16, 0.34, WEST_FACE - 0.16, 0.08, z, MAT.galv, { cast: false });
+      bx(cg, 0.15, 7.2, 0.15, WEST_FACE - 0.12, 3.6, z, MAT.galv, { cast: false });
+      bx(cg, 0.34, 0.16, 0.34, WEST_FACE - 0.16, 0.08, z, MAT.galv, { cast: false });
     }
     for (const z of [-30, 5, 30]) {
-      bx(g, 0.14, 1.1, 1.7, WEST_FACE - 0.12, 6.2, z, MAT.machineDark, { cast: false });
+      bx(cg, 0.14, 1.1, 1.7, WEST_FACE - 0.12, 6.2, z, MAT.machineDark, { cast: false });
       for (let k = 0; k < 4; k++) {
-        bx(g, 0.18, 0.06, 1.5, WEST_FACE - 0.14, 5.85 + k * 0.22, z, MAT.galv, { cast: false });
+        bx(cg, 0.18, 0.06, 1.5, WEST_FACE - 0.14, 5.85 + k * 0.22, z, MAT.galv, { cast: false });
       }
     }
     /* big building id on the west facade, clear of the canopies */
-    signQuad(g, 0, 5.4, 2.7, WEST_FACE - 0.07, 5.95, -33.5, -PI / 2);
+    signQuad(cg, 0, 5.4, 2.7, WEST_FACE - 0.07, 5.95, -33.5, -PI / 2);
 
     /* ---------------- south slab edge: low parapet + flashing ---------------- */
-    bxB(g, 157.0, 1.06, 0.36, 0, 0, HZ1 + 0.24, MAT.slabSide, {});
-    bx(g, 157.2, 0.08, 0.48, 0, 1.10, HZ1 + 0.24, MAT.galv, { cast: false });
-    bx(g, 157.0, 0.16, 0.08, 0, 0.98, HZ1 + 0.04, B.steel, { cast: false });
+    bxB(cg, 157.0, 1.06, 0.36, 0, 0, HZ1 + 0.24, MAT.slabSide, {});
+    bx(cg, 157.2, 0.08, 0.48, 0, 1.10, HZ1 + 0.24, MAT.galv, { cast: false });
+    bx(cg, 157.0, 0.16, 0.08, 0, 0.98, HZ1 + 0.04, B.steel, { cast: false });
     /* hazard strip on the outside face of the parapet */
-    for (let x = -72; x <= 72; x += 24) hazPlane(g, 3.4, 0.34, x, 0.62, HZ1 + 0.42, 0);
+    for (let x = -72; x <= 72; x += 24) hazPlane(cg, 3.4, 0.34, x, 0.62, HZ1 + 0.42, 0);
   }
 
   /* ---- steel columns, transverse trusses, purlins, skylight frames ---- */
@@ -894,7 +1007,7 @@
     bx(g, 156.4, 0.16, 0.16, 0, TY - 0.5, HZ0 + 0.3, B.steel, { cast: false });
     bx(g, 156.4, 0.16, 0.16, 0, TY - 0.5, HZ1 - 0.3, B.steel, { cast: false });
 
-    /* ---- purlins + skylight ribbon frame over the press bay (Z02) only ---- */
+    /* ---- purlins + skylight ribbon frame over the Z02 casting/stamping bay ---- */
     for (let zz = -36; zz <= 36; zz += GRID) {
       bx(g, 24, 0.14, 0.18, -24, TY + H + 0.17, zz, B.steel, { cast: false });
     }
@@ -943,7 +1056,7 @@
     tubeX(g, 0.055, 120, 14, 12.28, -1.1, MAT.galv, { cast: false });
     tubeX(g, 0.055, 120, 14, 12.38, 1.1, MAT.galv, { cast: false });
 
-    /* 14 linear LED high-bays over press / weld / paint / assembly / EOL */
+    /* 14 linear LED high-bays over Z02 / Z03 / Z04 / Z06 / Z07 */
     let li = 0;
     for (const p of HIGHBAY) {
       const [x, z] = p;
@@ -971,12 +1084,15 @@
   }
 
   /* ---- signage on the inner faces ---- */
-  function buildWallSigns(g) {
+  function buildWallSigns(g, cutG) {
     const nz = HZ0 + 0.26; /* mounted clear of the interior girts */
+    const cg = cutG || g;
     /* hero board above the window band */
     signQuad(g, 0, 8.4, 4.2, -2, 13.55, nz, 0);
-    /* digital-twin banner balancing it on the right */
+    /* GIGA FACTORY / 2.0 banner balancing it on the right */
     signQuad(g, 15, 8.4, 4.2, 44, 13.55, nz, 0);
+    /* 2.0 product board — explicit MODEL 3 identity inside the cutaway hall */
+    signQuad(g, 23, 6.2, 2.6, 65, 13.55, nz, 0);
     /* safety + zone boards between girts */
     signQuad(g, 1, 5.0, 2.5, -50, 6.6, nz, 0);
     signQuad(g, 1, 4.4, 2.2, -66, 6.6, nz, 0);
@@ -986,22 +1102,23 @@
     signQuad(g, 6, 4.2, 2.1, 26, 6.6, nz, 0);
     signQuad(g, 7, 4.2, 2.1, 70, 6.6, nz, 0);
     signQuad(g, 8, 3.2, 1.6, -32, 5.6, nz, 0);
-    signQuad(g, 15, 4.4, 2.2, 8, 6.6, nz, 0);
+    /* Z05 battery/drive board: directly north of the new central zone */
+    signQuad(g, 25, 4.4, 2.2, 8, 6.6, nz, 0);
     signQuad(g, 2, 2.8, 1.4, 75.0, 3.1, HZ0 + 0.06, 0);
     /* east wall interior boards */
     signQuad(g, 10, 5.2, 2.6, HX1 - 0.08, 6.6, 20, -PI / 2);
     signQuad(g, 2, 2.8, 1.4, HX1 - 0.06, 3.2, 4, -PI / 2);
     /* west wall exterior: inbound boards above each canopy + big one */
     for (const d of AX.inboundDocks) {
-      signQuad(g, 9, 3.0, 1.5, WEST_FACE - 0.06, 6.65, d.z, -PI / 2);
+      signQuad(cg, 9, 3.0, 1.5, WEST_FACE - 0.06, 6.65, d.z, -PI / 2);
     }
-    signQuad(g, 9, 6.2, 3.1, WEST_FACE - 0.06, 5.15, -10, -PI / 2);
+    signQuad(cg, 9, 6.2, 3.1, WEST_FACE - 0.06, 5.15, -10, -PI / 2);
     /* east wall exterior outbound board */
     signQuad(g, 10, 6.0, 3.0, EAST_FACE + 0.06, 7.2, 20, PI / 2);
   }
 
   /* ============================================================
-     6 · Z07 SUPPORT ROOMS — control room / LV room / maintenance
+     6 · Z08 SUPPORT ROOMS (hidden support) — control room / LV room / maintenance
      ============================================================ */
   const RX0 = 18.4, RX1 = 61.2;      /* block extents in x */
   const RZ0 = -39.55, RZ1 = -24.9;   /* block extents in z */
@@ -1386,8 +1503,9 @@
   }
 
   function buildFenceAndGates(g) {
-    /* site perimeter (fence line) with two vehicle gates */
-    fenceRun(g, -112, 62, 112, 62);
+    /* v1.0 site perimeter (fence line) with two vehicle gates. The south
+       run is cutaway-only; the full shell extends the campus southward. */
+    fenceRun(CUT_GROUP || g, -112, 62, 112, 62);
     fenceRun(g, -112, -62, 112, -62);
     fenceRun(g, -112, -62, -112, -14);
     fenceRun(g, -112, 0, -112, 62);
@@ -1574,10 +1692,1336 @@
   }
 
   /* ============================================================
+     7c · 3.0 COMPLETE SHELL — retained 2.0 architecture: roof, high-bay
+          volume, full facades, operations centre and campus
+     ============================================================ */
+  const SH = {
+    baseTop: 1.1,
+    win0: 8.5,
+    win1: 11.5,
+    mainEave: EAVE,
+    mainTop: EAVE + 0.85,          /* 16.65 incl. parapet */
+    hbEave: 23.75,
+    hbTop: 24.20,
+    lv0: 17.2,
+    lv1: 19.6,
+    hbX1: -47.5,                   /* high-bay / main-hall step */
+    hbInnerX1: -48.0,
+    southFace: HZ1 + WALL_T,       /* 40.5 */
+    roofBottom: EAVE + 0.32,       /* clears the existing eave cap */
+    roofTop: EAVE + 0.58,
+    hbRoofBottom: 23.75,           /* 23.2 m clear below the deepest roof truss */
+    hbRoofTop: 24.01,
+  };
+
+  function uvScale(mesh, su, sv) {
+    const uv = mesh && mesh.geometry && mesh.geometry.attributes.uv;
+    if (!uv) return mesh;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
+    uv.needsUpdate = true;
+    return mesh;
+  }
+
+  /* A wall strip running along z (perpendicular to x). UVs are scaled in
+     metres so the shared shell textures retain their real-world rhythm. */
+  function bandZ(g, xc, thick, z0, z1, y0, y1, mat) {
+    const m = bx(g, thick, y1 - y0, z1 - z0, xc, (y0 + y1) / 2, (z0 + z1) / 2, mat,
+      { cast: false, receive: true });
+    if (mat === B.shellClad) uvScale(m, (z1 - z0) / 4, (y1 - y0) / 3);
+    else if (mat === B.shellWindow) uvScale(m, (z1 - z0) / 12, (y1 - y0) / 3);
+    else if (mat === B.roofMetal) uvScale(m, (z1 - z0) / 6, (y1 - y0) / 4);
+    return m;
+  }
+
+  function bandX(g, zc, thick, x0, x1, y0, y1, mat) {
+    const m = bx(g, x1 - x0, y1 - y0, thick, (x0 + x1) / 2, (y0 + y1) / 2, zc, mat,
+      { cast: false, receive: true });
+    if (mat === B.shellClad) uvScale(m, (x1 - x0) / 4, (y1 - y0) / 3);
+    else if (mat === B.shellWindow) uvScale(m, (x1 - x0) / 12, (y1 - y0) / 3);
+    else if (mat === B.roofMetal) uvScale(m, (x1 - x0) / 6, (y1 - y0) / 4);
+    return m;
+  }
+
+  /* Horizontal louver blades sit proud of the louver backing band. */
+  function louverZ(g, xFace, extSign, z0, z1, y0, y1) {
+    const zc = (z0 + z1) / 2, len = z1 - z0, xf = xFace + extSign * 0.045;
+    for (let y = y0 + 0.18; y < y1 - 0.08; y += 0.23) {
+      bx(g, 0.10, 0.075, len - 0.16, xf, y, zc, MAT.galv, { cast: false, receive: false });
+    }
+    for (let z = z0; z <= z1 + 0.001; z += 6) {
+      bx(g, 0.16, y1 - y0, 0.09, xf, (y0 + y1) / 2, z, B.steel, { cast: false });
+    }
+    bx(g, 0.18, 0.12, len, xf, y1, zc, B.steel, { cast: false });
+    bx(g, 0.18, 0.12, len, xf, y0, zc, B.steel, { cast: false });
+  }
+
+  function louverX(g, zFace, extSign, x0, x1, y0, y1) {
+    const xc = (x0 + x1) / 2, len = x1 - x0, zf = zFace + extSign * 0.045;
+    for (let y = y0 + 0.18; y < y1 - 0.08; y += 0.23) {
+      bx(g, len - 0.16, 0.075, 0.10, xc, y, zf, MAT.galv, { cast: false, receive: false });
+    }
+    for (let x = x0; x <= x1 + 0.001; x += 6) {
+      bx(g, 0.09, y1 - y0, 0.16, x, (y0 + y1) / 2, zf, B.steel, { cast: false });
+    }
+    bx(g, len, 0.12, 0.18, xc, y1, zf, B.steel, { cast: false });
+    bx(g, len, 0.12, 0.18, xc, y0, zf, B.steel, { cast: false });
+  }
+
+  /* Exterior wall band stack: concrete plinth, ribbed cladding, glazing,
+     high-bay ventilation louver, upper cladding. Each call covers one
+     clear span so door openings stay genuinely open. */
+  function wallBandsZ(g, xc, thick, extSign, z0, z1, yStart, yTop) {
+    const bands = [
+      [0, SH.baseTop, MAT.concreteDark],
+      [SH.baseTop, SH.win0, B.shellClad],
+      [SH.win0, SH.win1, B.shellWindow],
+      [SH.win1, 15.8, B.shellClad],
+      [15.8, SH.lv0, B.shellClad],
+      [SH.lv0, SH.lv1, MAT.machineDark],
+      [SH.lv1, SH.hbTop, B.shellClad],
+    ];
+    for (const b of bands) {
+      const a = Math.max(yStart, b[0]), e = Math.min(yTop, b[1]);
+      if (e - a > 0.02) bandZ(g, xc, thick, z0, z1, a, e, b[2]);
+    }
+    if (yTop > SH.lv0 && yStart < SH.lv1) {
+      const a = Math.max(SH.lv0, yStart), e = Math.min(SH.lv1, yTop);
+      louverZ(g, xc + extSign * thick / 2, extSign, z0, z1, a, e);
+    }
+    /* window head / sill shadow reveals */
+    for (const yy of [SH.win0, SH.win1]) {
+      if (yy > yStart && yy < yTop) {
+        bx(g, thick + 0.10, 0.10, z1 - z0, xc + extSign * 0.02, yy, (z0 + z1) / 2,
+          MAT.machineDark, { cast: false });
+      }
+    }
+  }
+
+  function wallBandsX(g, zc, thick, extSign, x0, x1, yStart, yTop) {
+    const bands = [
+      [0, SH.baseTop, MAT.concreteDark],
+      [SH.baseTop, SH.win0, B.shellClad],
+      [SH.win0, SH.win1, B.shellWindow],
+      [SH.win1, 15.8, B.shellClad],
+      [15.8, SH.lv0, B.shellClad],
+      [SH.lv0, SH.lv1, MAT.machineDark],
+      [SH.lv1, SH.hbTop, B.shellClad],
+    ];
+    for (const b of bands) {
+      const a = Math.max(yStart, b[0]), e = Math.min(yTop, b[1]);
+      if (e - a > 0.02) bandX(g, zc, thick, x0, x1, a, e, b[2]);
+    }
+    if (yTop > SH.lv0 && yStart < SH.lv1) {
+      const a = Math.max(SH.lv0, yStart), e = Math.min(SH.lv1, yTop);
+      louverX(g, zc + extSign * thick / 2, extSign, x0, x1, a, e);
+    }
+    for (const yy of [SH.win0, SH.win1]) {
+      if (yy > yStart && yy < yTop) {
+        bx(g, x1 - x0, 0.10, thick + 0.10, (x0 + x1) / 2, yy, zc + extSign * 0.02,
+          MAT.machineDark, { cast: false });
+      }
+    }
+  }
+
+  function roofSlab(g, x0, x1, z0, z1, y0, y1, mat) {
+    const m = bx(g, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2,
+      mat, { cast: true, receive: true });
+    return m;
+  }
+
+  function roofSkylight(g, x, z, w, d, roofTop) {
+    /* raised monitor with translucent cap; avoids cutting the main roof. */
+    const h = 0.52;
+    bx(g, w + 0.40, h, 0.18, x, roofTop + h / 2, z - d / 2, B.steel, { cast: false });
+    bx(g, w + 0.40, h, 0.18, x, roofTop + h / 2, z + d / 2, B.steel, { cast: false });
+    bx(g, 0.18, h, d, x - w / 2, roofTop + h / 2, z, B.steel, { cast: false });
+    bx(g, 0.18, h, d, x + w / 2, roofTop + h / 2, z, B.steel, { cast: false });
+    const glass = planeXZ(g, w, d, x, roofTop + h - 0.02, z, B.shellWindow, {});
+    uvScale(glass, w / 10, d / 4);
+    for (let zz = z - d / 2 + 5; zz < z + d / 2; zz += 5.5) {
+      bx(g, w + 0.2, 0.10, 0.12, x, roofTop + h, zz, B.steel, { cast: false });
+    }
+    bx(g, 0.12, 0.10, d, x, roofTop + h, z, B.steel, { cast: false });
+  }
+
+  function roofRTU(g, x, z, w, d, h, topY) {
+    const top = topY === undefined ? SH.roofTop : topY;
+    bxB(g, w + 0.35, 0.10, d + 0.35, x, top, z, MAT.concreteDark, { cast: false });
+    bxB(g, w, h, d, x, top + 0.10, z, MAT.machineGrey, { receive: true });
+    bx(g, w + 0.10, 0.08, d + 0.10, x, top + 0.10 + h, z, MAT.machineDark, { cast: false });
+    for (const ox of [-w * 0.24, w * 0.24]) {
+      cylB(g, Math.min(0.55, d * 0.28), Math.min(0.55, d * 0.28), 0.12, 14,
+        x + ox, top + h + 0.16, z, MAT.machineDark, { cast: false });
+      cylB(g, 0.16, 0.16, 0.05, 8, x + ox, top + h + 0.28, z, MAT.galv, { cast: false });
+    }
+    for (let k = 0; k < 5; k++) {
+      bx(g, w * 0.82, 0.06, 0.03, x, top + 0.35 + k * 0.22, z + d / 2 + 0.02,
+        MAT.machineDark, { cast: false });
+    }
+    /* curb / service walk pad */
+    bx(g, w + 1.0, 0.06, d + 0.8, x, top + 0.02, z, MAT.concreteDark, { cast: false, receive: true });
+  }
+
+  function roofPurlins(g, x0, x1, z0, z1, y) {
+    for (let z = z0 + 2; z < z1; z += 4) {
+      bx(g, x1 - x0, 0.14, 0.14, (x0 + x1) / 2, y, z, B.steel, { cast: false });
+    }
+  }
+
+  function gutterBoxZ(g, x, z0, z1, y) {
+    bx(g, 0.22, 0.18, z1 - z0, x, y, (z0 + z1) / 2, MAT.galv, { cast: false });
+  }
+
+  function gutterBoxX(g, z, x0, x1, y) {
+    bx(g, x1 - x0, 0.18, 0.22, (x0 + x1) / 2, y, z, MAT.galv, { cast: false });
+  }
+
+  function downpipe(g, x, z, y0, y1) {
+    addCylinderBase(g, 0.075, 0.075, y1 - y0, 8, x, y0, z, MAT.galv, { cast: false });
+    for (let y = y0 + 2.5; y < y1; y += 4.0) {
+      bx(g, 0.32, 0.10, 0.08, x, y, z + (z > HZ1 ? -0.08 : 0.08), B.steel, { cast: false });
+    }
+  }
+
+  function facadePilasterZ(g, x, z, y0, y1) {
+    bx(g, 0.16, y1 - y0, 0.22, x, (y0 + y1) / 2, z, B.steel, { cast: false });
+  }
+  function facadePilasterX(g, z, x, y0, y1) {
+    bx(g, 0.22, y1 - y0, 0.16, x, (y0 + y1) / 2, z, B.steel, { cast: false });
+  }
+
+  function addWallRoofCaps(g) {
+    const capMat = B.steel;
+    /* Main hall parapet copings (north/east retain their original cap,
+       new full walls carry the west/south return). */
+    bx(g, HX1 - SH.hbX1, 0.10, 0.62, (HX1 + SH.hbX1) / 2, SH.mainTop + 0.05, HZ0 - 0.25, capMat, { cast: false });
+    bx(g, 0.62, 0.10, 80.4, HX1 + 0.25, SH.mainTop + 0.05, 0, capMat, { cast: false });
+    bx(g, HX1 - SH.hbX1, 0.10, 0.62, (HX1 + SH.hbX1) / 2, SH.mainTop + 0.05, HZ1 + 0.25, capMat, { cast: false });
+    /* high-bay parapet cap */
+    bx(g, SH.hbX1 - HX0, 0.10, 0.64, (SH.hbX1 + HX0) / 2, SH.hbTop + 0.05, HZ1 + 0.24, capMat, { cast: false });
+    bx(g, SH.hbX1 - HX0, 0.10, 0.64, (SH.hbX1 + HX0) / 2, SH.hbTop + 0.05, HZ0 - 0.24, capMat, { cast: false });
+    bx(g, 0.64, 0.10, 80.6, HX0 - 0.23, SH.hbTop + 0.05, 0, capMat, { cast: false });
+    bx(g, 0.72, 0.12, 81.0, SH.hbX1, SH.hbTop + 0.05, 0, capMat, { cast: false });
+  }
+
+  /* Sloped sawtooth panel. rotX = -atan(rise/run) lifts the south end. */
+  function roofSlope(g, x0, x1, zA, yA, zB, yB, mat, thick, cast) {
+    const run = zB - zA, rise = yB - yA;
+    const len = Math.hypot(run, rise), ang = Math.atan2(rise, run);
+    const m = bx(g, x1 - x0, thick, len, (x0 + x1) / 2, (yA + yB) / 2, (zA + zB) / 2,
+      mat, { rotX: -ang, cast: !!cast, receive: true });
+    if (mat === B.shellWindow) uvScale(m, (x1 - x0) / 12, len / 3);
+    else if (mat === B.roofMetal) uvScale(m, (x1 - x0) / 8, len / 4);
+    return m;
+  }
+
+  /* Vertical triangular end closure for one sawtooth bay. */
+  function sawEnd(g, x, zA, zB, yLow, yHigh, mat) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute([
+      x, yLow, zA, x, yLow, zB, x, yHigh, zB,
+    ], 3));
+    geo.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 2));
+    geo.computeVertexNormals();
+    const m = new T.Mesh(geo, mat);
+    m.castShadow = false; m.receiveShadow = true;
+    g.add(m);
+    return m;
+  }
+
+  /* A shallow-tilted photovoltaic array; supports/frames are built by the
+     caller so the pergola and carport versions can share the panel field. */
+  function solarArray(g, x0, x1, z0, z1, yMid) {
+    const w = x1 - x0, d = z1 - z0;
+    const m = bx(g, w, 0.10, d, (x0 + x1) / 2, yMid, (z0 + z1) / 2, B.solar,
+      { rotX: 0.055, cast: true, receive: true });
+    uvScale(m, w / 16, d / 8);
+    for (const zz of [z0 + 0.12, z1 - 0.12]) {
+      bx(g, w + 0.16, 0.08, 0.10, (x0 + x1) / 2, yMid - 0.15, zz, B.steel, { cast: false });
+    }
+    for (let x = x0 + 1.5; x < x1; x += 4.0) {
+      bx(g, 0.07, 0.08, d, x, yMid - 0.15, (z0 + z1) / 2, B.steel, { cast: false });
+    }
+    return m;
+  }
+
+  function buildSawtooth(g) {
+    const sx0 = SH.hbX1 + 0.35, sx1 = HX1 - 0.35;
+    const sz0 = HZ0 + 3.4, sz1 = HZ1 - 3.4;
+    const bays = 5, bw = (sz1 - sz0) / bays;
+    const lowY = SH.roofTop + 0.04, highY = SH.roofTop + 2.80;
+    for (let i = 0; i < bays; i++) {
+      const a = sz0 + i * bw, b = a + bw;
+      const split = 0.56;
+      const zMid = a + bw * split;
+      const yMid = lowY + (highY - lowY) * split;
+      /* lower opaque roof slope + upper glazed strip, both following the same pitch */
+      roofSlope(g, sx0, sx1, a, lowY, zMid, yMid, B.roofMetal, 0.16, true);
+      roofSlope(g, sx0, sx1, zMid, yMid, b, highY, B.shellWindow, 0.13, false);
+      /* ribs on the opaque lower slope make the sawtooth read at a distance */
+      for (let x = sx0 + 7.0; x < sx1 - 1; x += 8.0) {
+        bx(g, 0.12, 0.12, Math.hypot(zMid - a, yMid - lowY), x,
+          (lowY + yMid) / 2 + 0.10, (a + zMid) / 2, B.steel,
+          { rotX: -Math.atan2(yMid - lowY, zMid - a), cast: false });
+      }
+      /* south-facing vertical monitor glazing + frames */
+      const glass = plane(g, sx1 - sx0, highY - lowY, (sx0 + sx1) / 2,
+        (lowY + highY) / 2, b + 0.025, B.shellWindow, {});
+      uvScale(glass, (sx1 - sx0) / 12, (highY - lowY) / 3);
+      bx(g, sx1 - sx0, 0.20, 0.18, (sx0 + sx1) / 2, highY, b + 0.08, B.steel, { cast: false });
+      bx(g, sx1 - sx0, 0.12, 0.14, (sx0 + sx1) / 2, lowY, b + 0.08, B.steel, { cast: false });
+      bx(g, sx1 - sx0, 0.09, 0.11, (sx0 + sx1) / 2, (lowY + highY) / 2, b + 0.08, B.steel, { cast: false });
+      for (let x = sx0; x <= sx1 + 0.01; x += 4.6) {
+        bx(g, 0.11, highY - lowY, 0.12, x, (lowY + highY) / 2, b + 0.10, B.steel, { cast: false });
+      }
+      /* steel end closures + a slim valley gutter */
+      sawEnd(g, sx0, a, b, lowY, highY, B.roofMetal);
+      sawEnd(g, sx1, a, b, lowY, highY, B.roofMetal);
+      bx(g, sx1 - sx0, 0.10, 0.32, (sx0 + sx1) / 2, lowY + 0.02, a, MAT.steelDark, { cast: false });
+      bx(g, sx1 - sx0, 0.14, 0.14, (sx0 + sx1) / 2, highY + 0.10, b, B.steel, { cast: false });
+    }
+    return { x0: sx0, x1: sx1, z0: sz0, z1: sz1 };
+  }
+
+  function buildMainRoof(g) {
+    /* weather-tight base deck at 16.12–16.38 m; the visible roof is the
+       five-bay sawtooth field above it. */
+    const x0 = SH.hbX1, x1 = HX1, z0 = HZ0, z1 = HZ1;
+    roofSlab(g, x0, x1, z0, z1, SH.roofBottom, SH.roofTop, B.roof);
+    buildSawtooth(g);
+
+    /* flat perimeter strips retain compact plant and gooseneck exhausts */
+    for (const r of [[-34, 38.25], [4, 38.25], [66, 38.25], [-24, -38.25], [44, -38.25]]) {
+      roofRTU(g, r[0], r[1], 3.4, 2.35, 1.3);
+    }
+    /* paint-shop exhausts and small vents, relocated out of the sawtooth bays */
+    for (const ox of [-0.55, 0.55]) {
+      cylB(g, 0.30, 0.30, 2.7, 14, -1.5 + ox, SH.roofTop, -38.15, MAT.galv, { cast: false });
+      cylB(g, 0.38, 0.34, 0.14, 14, -1.5 + ox, SH.roofTop + 2.68, -38.15, MAT.machineDark, { cast: false });
+    }
+    for (const p of [[-40, 38.4], [32, 38.4], [72, 38.4], [14, -38.3], [64, -38.3]]) {
+      cylB(g, 0.22, 0.28, 0.34, 12, p[0], SH.roofTop, p[1], MAT.machineGrey, { cast: false });
+      cylB(g, 0.40, 0.36, 0.08, 12, p[0], SH.roofTop + 0.34, p[1], MAT.galv, { cast: false });
+    }
+    bxB(g, 1.4, 0.36, 1.1, 72, SH.roofTop, -38.25, MAT.machineGrey, { cast: false });
+    bx(g, 1.55, 0.10, 1.25, 72, SH.roofTop + 0.40, -38.25, MAT.machineDark, { cast: false });
+
+    /* under-deck structure, eave purlins and four-sided drainage */
+    roofPurlins(g, x0, x1, z0, z1, SH.roofBottom - 0.07);
+    for (let x = HX0; x <= HX1; x += GRID) {
+      if (x < SH.hbX1) continue;
+      bx(g, 0.20, 0.30, z1 - z0, x, SH.roofBottom + 0.10, 0, B.steel, { cast: false });
+    }
+    gutterBoxZ(g, HX1 + 0.58, HZ0, HZ1, 16.50);
+    gutterBoxX(g, HZ0 - 0.58, SH.hbX1, HX1, 16.50);
+    gutterBoxX(g, HZ1 + 0.58, SH.hbX1, HX1, 16.50);
+    for (const z of [-34, 0, 34]) downpipe(g, HX1 + 0.62, z, 0.8, 16.25);
+    for (const x of [-28, 2, 32, 62]) downpipe(g, x, HZ1 + 0.62, 0.8, 16.25);
+  }
+
+  function buildHighBayVolume(g) {
+    const wx = WEST_FACE + WALL_T / 2;
+    const wz0 = HZ0 - WALL_T, wz1 = HZ1 + WALL_T;
+    const GB = 5.60;                         /* top of the solid tower podium */
+    const zSeg = [[-29, -23], [-17, -8], [8, 17], [23, 29]];
+
+    /* ---- solid podium: west keeps the three loading doors open ---- */
+    function baseSpanZ(z0, z1, yStart) {
+      if (yStart < 1.1) bandZ(g, wx, WALL_T, z0, z1, yStart, Math.min(1.1, GB), MAT.concreteDark);
+      const a = Math.max(yStart, 1.1);
+      if (a < GB) bandZ(g, wx, WALL_T, z0, z1, a, GB, B.shellClad);
+    }
+    for (const c of [-20, 0, 20]) {
+      baseSpanZ(c - DOOR_W / 2, c + DOOR_W / 2, 0.45 + DOOR_H);
+    }
+    for (const p of [[wz0, -22.25], [-17.75, -2.25], [2.25, 17.75], [22.25, wz1]]) {
+      baseSpanZ(p[0], p[1], 0);
+    }
+    bx(g, WALL_T + 0.14, 0.20, 81.0, wx - 0.04, GB + 0.04, 0, B.steel, { cast: false });
+    for (const c of [-20, 0, 20]) {
+      bx(g, WALL_T + 0.12, 0.18, DOOR_W + 0.2, wx - 0.03, 0.45 + DOOR_H, c, B.steel, { cast: false });
+    }
+    /* tower podium on the south, with a service louvre bay */
+    bandX(g, HZ1 + WALL_T / 2, WALL_T, HX0, SH.hbX1, 0, 1.1, MAT.concreteDark);
+    bandX(g, HZ1 + WALL_T / 2, WALL_T, HX0, SH.hbX1, 1.1, GB, B.shellClad);
+    bx(g, 0.35, 0.26, 0.22, HX0 + 0.5, 1.1, HZ1 + WALL_T + 0.04, B.steel, { cast: false });
+    const lvX0 = -75.6, lvX1 = -67.6, lvY0 = 2.25, lvY1 = 4.85;
+    bx(g, lvX1 - lvX0 + 0.4, lvY1 - lvY0 + 0.4, 0.18, (lvX0 + lvX1) / 2, (lvY0 + lvY1) / 2,
+      HZ1 + WALL_T + 0.03, MAT.machineDark, { cast: false });
+    louverX(g, HZ1 + WALL_T + 0.14, 1, lvX0, lvX1, lvY0, lvY1);
+    bx(g, 2.4, 2.2, 0.12, -52.4, 2.0, HZ1 + WALL_T + 0.07, MAT.galv, { cast: false });
+    bx(g, 0.12, 0.5, 0.12, -52.9, 1.9, HZ1 + WALL_T + 0.16, MAT.machineDark, { cast: false });
+    signQuad(g, 19, 5.2, 1.6, -64.0, 4.75, HZ1 + WALL_T + 0.16, 0);
+
+    /* ---- glazed curtain wall: tinted glass + steel mullion grid ---- */
+    const gy = (GB + SH.hbEave) / 2, gh = SH.hbEave - GB;
+    plane(g, wz1 - wz0, gh, WEST_FACE - 0.025, gy, 0, B.curtainGlass, { rotY: -PI / 2 });
+    plane(g, SH.hbX1 - HX0, gh, (HX0 + SH.hbX1) / 2, gy, HZ1 + WALL_T + 0.025, B.curtainGlass, {});
+    for (let z = wz0 + 2.0; z < wz1; z += 4.0) {
+      bx(g, 0.10, gh, 0.10, WEST_FACE - 0.10, gy, z, B.steel, { cast: false });
+    }
+    for (let x = HX0 + 2.0; x < SH.hbX1; x += 4.0) {
+      bx(g, 0.10, gh, 0.10, x, gy, HZ1 + WALL_T + 0.10, B.steel, { cast: false });
+    }
+    for (const yy of [GB, 8.8, 12.0, 15.2, 18.4, 21.6, SH.hbEave]) {
+      bx(g, 0.12, 0.10, wz1 - wz0, WEST_FACE - 0.10, yy, 0, B.steel, { cast: false });
+      bx(g, SH.hbX1 - HX0, 0.10, 0.12, (HX0 + SH.hbX1) / 2, yy, HZ1 + WALL_T + 0.10, B.steel, { cast: false });
+    }
+
+    /* ---- steel exoskeleton + light fins on the west and south elevations ---- */
+    const wFins = [-40.3, -32.2, -24.1, -16.0, -8.0, 8.0, 16.0, 24.1, 32.2, 40.3];
+    for (const z of wFins) {
+      bx(g, 0.86, SH.hbTop, 0.30, WEST_FACE - 0.43, SH.hbTop / 2, z, B.steel, { receive: true });
+      bx(g, 1.12, 0.30, 0.62, WEST_FACE - 0.43, 0.15, z, MAT.concreteDark, { cast: false });
+    }
+    const sFins = [-77.6, -69.6, -53.8, -47.9];
+    for (const x of sFins) {
+      bx(g, 0.30, SH.hbTop, 0.86, x, SH.hbTop / 2, HZ1 + WALL_T + 0.43, B.steel, { receive: true });
+      bx(g, 0.62, 0.30, 1.12, x, 0.15, HZ1 + WALL_T + 0.43, MAT.concreteDark, { cast: false });
+    }
+    for (const yy of [5.66, 15.88, SH.hbEave - 0.05]) {
+      bx(g, 0.32, 0.24, wz1 - wz0, WEST_FACE - 0.62, yy, 0, B.steel, { cast: false });
+      bx(g, SH.hbX1 - HX0, 0.24, 0.32, (HX0 + SH.hbX1) / 2, yy, HZ1 + WALL_T + 0.62, B.steel, { cast: false });
+    }
+    /* X-bracing reads clearly as a structural exoskeleton above the hall roof */
+    for (const zz of [[-40.0, -24.3], [24.3, 40.0]]) {
+      lineBetween(g, [WEST_FACE - 0.68, 16.25, zz[0]], [WEST_FACE - 0.68, 23.45, zz[1]], 0.065, B.steel);
+      lineBetween(g, [WEST_FACE - 0.68, 23.45, zz[0]], [WEST_FACE - 0.68, 16.25, zz[1]], 0.065, B.steel);
+    }
+    for (const xx of [[-77.6, -69.6], [-53.8, -47.9]]) {
+      lineBetween(g, [xx[0], 16.25, HZ1 + WALL_T + 0.68], [xx[1], 23.45, HZ1 + WALL_T + 0.68], 0.065, B.steel);
+      lineBetween(g, [xx[0], 23.45, HZ1 + WALL_T + 0.68], [xx[1], 16.25, HZ1 + WALL_T + 0.68], 0.065, B.steel);
+    }
+    /* vertical light fins */
+    for (const z of [-32.2, -8.0, 8.0, 32.2]) {
+      bx(g, 0.07, 15.7, 0.07, WEST_FACE - 0.90, 14.8, z, B.towerLight, { cast: false, receive: false });
+    }
+    for (const x of [-77.6, -53.8]) {
+      bx(g, 0.07, 15.7, 0.07, x, 14.8, HZ1 + WALL_T + 0.90, B.towerLight, { cast: false, receive: false });
+    }
+    /* dark crown band above the glass */
+    bandZ(g, wx, WALL_T, wz0, wz1, SH.hbEave, SH.hbTop, B.roofMetal);
+    bandX(g, HZ1 + WALL_T / 2, WALL_T, HX0, SH.hbX1, SH.hbEave, SH.hbTop, B.roofMetal);
+
+    /* ---- lit rack rhythm visible through the glazing ---- */
+    for (const seg of zSeg) {
+      for (let lvl = 0; lvl < 12; lvl++) {
+        const y = 1.2 + lvl * 1.6;
+        bx(g, 0.08, 0.055, seg[1] - seg[0] - 0.7, -75.40, y, (seg[0] + seg[1]) / 2,
+          B.towerLight, { cast: false, receive: false });
+      }
+    }
+    for (const x of [-73.3, -66.5, -59.7, -52.9]) {
+      bx(g, 0.065, 19.4, 0.06, x, 10.2, 29.14, B.towerLight, { cast: false, receive: false });
+    }
+    for (const p of [[-71.5, 12.0, 0, 26, 0.14], [-66.0, 18.0, -12, 24, 0.12]]) {
+      const sp = glowSprite(g, 0xffc180, p[3], p[4], TEX.glow);
+      sp.position.set(p[0], p[1], p[2]);
+    }
+
+    /* ---- large illuminated AS/RS boards on the two public faces ---- */
+    bx(g, 12.7, 3.35, 0.22, -62.75, 21.15, HZ1 + WALL_T + 0.15, MAT.machineDark, { cast: false });
+    signQuad(g, 16, 12.2, 2.9, -62.75, 21.15, HZ1 + WALL_T + 0.27, 0);
+    bx(g, 11.8, 0.06, 0.05, -62.75, 22.66, HZ1 + WALL_T + 0.30, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 11.8, 0.06, 0.05, -62.75, 19.64, HZ1 + WALL_T + 0.30, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 0.22, 3.35, 12.4, WEST_FACE - 0.74, 21.15, 0, MAT.machineDark, { cast: false });
+    signQuad(g, 16, 11.7, 2.9, WEST_FACE - 0.86, 21.15, 0, -PI / 2);
+    bx(g, 0.05, 0.06, 11.2, WEST_FACE - 0.90, 22.66, 0, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 0.05, 0.06, 11.2, WEST_FACE - 0.90, 19.64, 0, MAT.ledWarm, { cast: false, receive: false });
+
+    /* north/east upper walls stay largely solid for the service/plant side */
+    wallBandsX(g, HZ0 - WALL_T / 2, WALL_T, -1, HX0, SH.hbX1, SH.mainEave, SH.hbTop);
+    wallBandsZ(g, SH.hbInnerX1 + WALL_T / 2, WALL_T, 1, HZ0, HZ1, SH.mainEave, SH.hbTop);
+
+    /* high-bay roof structure: lowest steel stays above 23.2 m clearance */
+    for (const x of [-72, -60, SH.hbInnerX1]) {
+      const top = SH.hbRoofBottom - 0.10, bot = 23.25;
+      bx(g, 0.24, 0.24, HZ1 - HZ0, x, bot, 0, B.steel, { cast: false });
+      bx(g, 0.24, 0.24, HZ1 - HZ0, x, top, 0, B.steel, { cast: false });
+      for (let z = HZ0 + 4; z < HZ1; z += 8) {
+        bx(g, 0.16, top - bot, 0.16, x, (top + bot) / 2, z, B.steel, { cast: false });
+        const len = Math.hypot(8, top - bot);
+        const ang = Math.atan2(top - bot, 8);
+        bx(g, 0.13, 0.13, len, x, (top + bot) / 2, z + 4, B.steel,
+          { rotX: (Math.round(z / 8) % 2 ? ang : -ang), cast: false });
+      }
+    }
+    roofSlab(g, HX0, SH.hbInnerX1, HZ0, HZ1, SH.hbRoofBottom, SH.hbRoofTop, B.roof);
+    roofPurlins(g, HX0, SH.hbInnerX1, HZ0, HZ1, SH.hbRoofBottom - 0.07);
+    roofSkylight(g, -63, 0, 4.0, 52, SH.hbRoofTop);
+    for (const p of [[-74, -22], [-52, 22]]) roofRTU(g, p[0], p[1], 3.0, 2.0, 1.05, SH.hbRoofTop);
+    gutterBoxZ(g, HX0 - 0.58, HZ0, HZ1, SH.hbRoofTop + 0.10);
+    gutterBoxZ(g, SH.hbX1 + 0.04, HZ0, HZ1, SH.hbRoofTop + 0.10);
+    gutterBoxX(g, HZ0 - 0.58, HX0, SH.hbX1, SH.hbRoofTop + 0.10);
+    gutterBoxX(g, HZ1 + 0.58, HX0, SH.hbX1, SH.hbRoofTop + 0.10);
+    for (const z of [-37, 37]) downpipe(g, WEST_FACE - 0.10, z, 0.8, SH.hbRoofTop + 0.20);
+    for (const x of [-73, -49]) downpipe(g, x, HZ1 + WALL_T + 0.10, 0.8, SH.hbRoofTop + 0.20);
+  }
+
+  /* Exterior architectural lighting is part of the shell model, not a studio
+     light: thin cove lines mark both roof levels, a vertical amber marker
+     reads the 16.65 / 23.45 m step, canopy bars light the docks and the
+     warm sprites give the emissive strips a readable falloff in the dark. */
+  function buildShellLighting(sg) {
+    const warm = MAT.ledWarm, cool = MAT.ledWhite, amber = MAT.ledAmber;
+    const south = HZ1 + WALL_T + 0.04, north = HZ0 - WALL_T - 0.04;
+    const west = HX0 - WALL_T - 0.04, east = HX1 + WALL_T + 0.04;
+
+    /* main-hall eave cove line (cool white) */
+    bx(sg, HX1 - SH.hbX1, 0.055, 0.07, (HX1 + SH.hbX1) / 2, 16.60, south, cool, { cast: false, receive: false });
+    bx(sg, HX1 - SH.hbX1, 0.055, 0.07, (HX1 + SH.hbX1) / 2, 16.60, north, cool, { cast: false, receive: false });
+    bx(sg, 0.07, 0.055, HZ1 - HZ0, east, 16.60, 0, cool, { cast: false, receive: false });
+    /* high-bay tower crown cove (warm white) */
+    const crownY = SH.hbEave - 0.06;
+    bx(sg, 0.07, 0.06, HZ1 - HZ0 + 1.0, west, crownY, 0, warm, { cast: false, receive: false });
+    bx(sg, SH.hbX1 - HX0, 0.06, 0.07, (SH.hbX1 + HX0) / 2, crownY, south, warm, { cast: false, receive: false });
+    bx(sg, SH.hbX1 - HX0, 0.06, 0.07, (SH.hbX1 + HX0) / 2, crownY, north, warm, { cast: false, receive: false });
+    bx(sg, 0.07, 0.06, HZ1 - HZ0, SH.hbX1 + 0.03, crownY, 0, warm, { cast: false, receive: false });
+    /* vertical amber seam at the massing step + lit front corner of the
+       high-bay volume, so the 6.8 m difference survives the distance. */
+    bx(sg, 0.16, 7.30, 0.07, SH.hbX1 - 0.045, 20.35, south, amber, { cast: false, receive: false });
+    bx(sg, 0.16, 7.30, 0.07, SH.hbX1 - 0.045, 20.35, north, amber, { cast: false, receive: false });
+
+    /* loading-dock canopy bars + warm spill under each canopy */
+    for (const d of AX.inboundDocks) {
+      bx(sg, 5.0, 0.035, 0.11, WEST_FACE - 3.15, 5.30, d.z, warm, { cast: false, receive: false });
+      const sp = glowSprite(sg, 0xffd2a0, 8.5, 0.26, TEX.glow);
+      sp.position.set(WEST_FACE - 3.2, 4.80, d.z);
+    }
+    /* east outbound canopies receive the same under-canopy bar + spill */
+    for (const d of AX.outboundDocks) {
+      bx(sg, 4.8, 0.035, 0.11, EAST_FACE + 2.7, 5.44, d.z, warm, { cast: false, receive: false });
+      const sp = glowSprite(sg, 0xffd2a0, 8.0, 0.24, TEX.glow);
+      sp.position.set(EAST_FACE + 2.4, 4.95, d.z);
+    }
+    /* facade wall-wash fixtures at the base of the main and high-bay walls */
+    for (const x of [-40, 6, 70]) {
+      bx(sg, 0.34, 0.22, 0.30, x, 0.55, HZ1 + 0.78, MAT.machineDark, { cast: false });
+      bx(sg, 0.22, 0.05, 0.16, x, 0.69, HZ1 + 0.80, warm, { cast: false, receive: false });
+      const sp = glowSprite(sg, 0xffd4a4, 7.5, 0.15, TEX.glow);
+      sp.position.set(x, 1.85, HZ1 + 1.05);
+    }
+    for (const z of [-30, -10, 10, 30]) {
+      bx(sg, 0.30, 0.22, 0.34, HX0 - WALL_T - 0.28, 0.55, z, MAT.machineDark, { cast: false });
+      bx(sg, 0.16, 0.05, 0.22, HX0 - WALL_T - 0.30, 0.69, z, warm, { cast: false, receive: false });
+      const sp = glowSprite(sg, 0xffd4a4, 8.5, 0.15, TEX.glow);
+      sp.position.set(HX0 - WALL_T - 0.75, 1.95, z);
+    }
+  }
+
+  /* An open steel stair flight between two z/y stations. Treads are real
+     boxes, stringers/rails follow the flight angle; no collision geometry. */
+  function stairFlight(g, x0, x1, zA, zB, yA, yB) {
+    const run = zB - zA, rise = yB - yA;
+    const len = Math.hypot(run, rise), ang = Math.atan2(rise, run);
+    const n = Math.max(6, Math.round(Math.abs(rise) / 0.22));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      bx(g, x1 - x0, 0.055, Math.abs(run) / n * 0.92, (x0 + x1) / 2,
+        yA + rise * t, zA + run * t, B.steel, { cast: false });
+    }
+    for (const xx of [x0 + 0.06, x1 - 0.06]) {
+      bx(g, 0.08, 0.22, len, xx, (yA + yB) / 2, (zA + zB) / 2, B.steel,
+        { rotX: -ang, cast: false });
+      bx(g, 0.055, 0.055, len, xx, (yA + yB) / 2 + 1.0, (zA + zB) / 2, B.steel,
+        { rotX: -ang, cast: false });
+      bx(g, 0.04, 0.04, len, xx, (yA + yB) / 2 + 0.55, (zA + zB) / 2, B.steel,
+        { rotX: -ang, cast: false });
+      for (const t of [0, 0.5, 1]) {
+        bx(g, 0.055, 1.02, 0.055, xx, yA + rise * t + 0.51, zA + run * t,
+          B.steel, { cast: false });
+      }
+    }
+  }
+
+  /* Current 2.0 retained the operations centre: a three-storey glazed wing on the south-east
+     frontage, with a steel stair tower, roof terrace and a double-height
+     lobby tied to the campus boulevard. */
+  function buildOperationsCenter(g) {
+    const x0 = 26, cx0 = 32, x1 = 64;
+    const z0 = HZ1 + WALL_T, z1 = 49.7;
+    const f2 = 4.20, f3 = 7.70, rf = 11.20;
+    const zc = (z0 + z1) / 2;
+    const gw = x1 - cx0;
+    const coreW = cx0 - x0;
+
+    /* solid service / circulation core on the west end */
+    bx(g, coreW, rf, z1 - z0, (x0 + cx0) / 2, rf / 2, zc, MAT.machineDark,
+      { receive: true });
+    for (const z of [42.0, 44.7, 47.4]) {
+      bx(g, 0.08, rf - 0.8, 0.18, x0 - 0.030, rf / 2, z, B.steel, { cast: false });
+    }
+    bx(g, coreW + 0.28, 0.18, z1 - z0 + 0.28, (x0 + cx0) / 2, rf + 0.09, zc, B.steel, { cast: false });
+    for (const y of [f2, f3]) {
+      bx(g, 0.06, 0.16, z1 - z0, x0 - 0.04, y, zc, B.steel, { cast: false });
+    }
+    signQuad(g, 17, 5.0, 1.35, x0 - 0.09, 6.6, zc, -PI / 2);
+
+    /* floor plates + roof (lobby bay is double-height) */
+    bx(g, 10.0, 0.22, z1 - z0, 37.0, f2 - 0.11, zc, B.steel, { cast: false, receive: true });
+    bx(g, 10.0, 0.22, z1 - z0, 59.0, f2 - 0.11, zc, B.steel, { cast: false, receive: true });
+    bx(g, gw, 0.22, z1 - z0, (cx0 + x1) / 2, f3 - 0.11, zc, B.steel, { cast: false, receive: true });
+    bx(g, gw, 0.22, z1 - z0, (cx0 + x1) / 2, rf - 0.11, zc, B.steel, { cast: false, receive: true });
+
+    /* curtain wall: transparent glass + dark steel grid on south and east */
+    const gb = 0.25, gt = rf;
+    plane(g, gw, gt - gb, (cx0 + x1) / 2, (gb + gt) / 2, z1 + 0.055, B.curtainGlass, {});
+    plane(g, z1 - z0, gt - gb, x1 + 0.055, (gb + gt) / 2, zc, B.curtainGlass, { rotY: PI / 2 });
+    bx(g, gw + 0.2, 0.26, 0.24, (cx0 + x1) / 2, 0.14, z1 + 0.08, MAT.concreteDark, { cast: false });
+    bx(g, 0.24, 0.26, z1 - z0, x1 + 0.08, 0.14, zc, MAT.concreteDark, { cast: false });
+    for (let x = cx0 + 1.8; x < x1; x += 2.4) {
+      bx(g, 0.095, gt - gb, 0.105, x, (gb + gt) / 2, z1 + 0.13, B.steel, { cast: false });
+    }
+    for (let z = z0 + 1.5; z < z1; z += 2.25) {
+      bx(g, 0.105, gt - gb, 0.095, x1 + 0.13, (gb + gt) / 2, z, B.steel, { cast: false });
+    }
+    for (const y of [0.32, f2, f3, rf]) {
+      bx(g, gw + 0.1, 0.15, 0.18, (cx0 + x1) / 2, y, z1 + 0.16, MAT.machineDark, { cast: false });
+      bx(g, 0.18, 0.15, z1 - z0, x1 + 0.16, y, zc, MAT.machineDark, { cast: false });
+    }
+    /* entrance portal, canopy and illuminated sign */
+    for (const x of [41.8, 45.8, 50.0, 54.2]) {
+      bx(g, 0.17, f2 + 0.15, 0.20, x, (f2 + 0.15) / 2, z1 + 0.24, MAT.machineDark, { cast: false });
+    }
+    bx(g, 12.8, 0.18, 0.20, 48.0, f2 + 0.10, z1 + 0.23, MAT.machineDark, { cast: false });
+    bx(g, 18.0, 0.15, 2.25, 48.0, f2 + 0.05, z1 + 1.06, B.steel, { cast: false });
+    bx(g, 16.6, 0.045, 0.13, 48.0, f2 - 0.06, z1 + 2.07, MAT.ledWarm, { cast: false, receive: false });
+    for (const x of [39.6, 56.4]) {
+      bx(g, 0.16, f2 - 0.1, 0.16, x, (f2 - 0.1) / 2, z1 + 1.95, B.steel, { cast: false });
+      lineBetween(g, [x, f2 - 0.10, z1 + 0.35], [x, f2 - 0.03, z1 + 1.85], 0.032, MAT.galv);
+    }
+    bx(g, 9.2, 1.95, 0.16, 48.0, 5.52, z1 + 0.20, MAT.machineDark, { cast: false });
+    signQuad(g, 17, 8.8, 1.67, 48.0, 5.52, z1 + 0.30, 0);
+
+    /* interior floor furniture / ceiling light grids */
+    const desk = (x, y, z, w) => {
+      bx(g, w || 2.1, 0.075, 0.86, x, y + 0.78, z, MAT.machineWhite, { cast: false });
+      for (const ox of [-w * 0.38, w * 0.38]) {
+        bx(g, 0.08, 0.74, 0.72, x + ox, y + 0.40, z, B.steel, { cast: false });
+      }
+      bx(g, 0.55, 0.34, 0.045, x, y + 1.08, z - 0.14, MAT.machineDark, { cast: false });
+      bx(g, 0.46, 0.28, 0.02, x, y + 1.08, z - 0.17, MAT.screen, { cast: false });
+      bx(g, 0.42, 0.42, 0.36, x, y + 0.36, z + 0.72, MAT.machineDark, { cast: false });
+    };
+    for (const x of [34.6, 38.0]) desk(x, f2, 47.6, 2.0);
+    for (const x of [57.0, 60.4]) desk(x, f2, 47.6, 2.0);
+    for (const x of [34.4, 38.2, 42.0, 46.2, 50.4, 54.2, 58.0, 61.8]) desk(x, f3, 47.6, 2.2);
+    /* ground floor reception + feature wall */
+    bx(g, 8.6, 2.25, 0.22, 48.0, 1.30, z0 + 0.26, MAT.machineDark, { cast: false });
+    for (const x of [45.0, 48.0, 51.0]) {
+      bx(g, 2.2, 1.18, 0.04, x, 1.80, z0 + 0.40, MAT.screenAmber, { cast: false });
+    }
+    bx(g, 4.4, 0.95, 0.95, 48.0, 0.55, 44.6, MAT.machineWhite, { cast: false });
+    bx(g, 4.0, 0.12, 0.10, 48.0, 1.12, 44.9, MAT.ledWarm, { cast: false });
+    bx(g, 0.65, 0.44, 0.08, 48.0, 1.36, 44.72, MAT.screen, { cast: false });
+    for (const x of [35.0, 40.0, 43.0, 46.0, 49.0, 52.0, 55.0, 60.0]) {
+      bx(g, 2.4, 0.045, 0.13, x, 3.83, 44.5, MAT.ledWarm, { cast: false, receive: false });
+      bx(g, 2.4, 0.045, 0.13, x, 7.33, 44.5, MAT.ledWarm, { cast: false, receive: false });
+      bx(g, 2.4, 0.045, 0.13, x, 7.33, 42.1, MAT.ledWarm, { cast: false, receive: false });
+      bx(g, 2.4, 0.045, 0.13, x, 10.83, 44.5, MAT.ledWarm, { cast: false, receive: false });
+      bx(g, 2.4, 0.045, 0.13, x, 10.83, 42.1, MAT.ledWarm, { cast: false, receive: false });
+    }
+    for (const p of [[48, 3.0, 44.0, 11, 0.10], [48, 6.5, 44.0, 11, 0.08], [48, 9.4, 44.0, 11, 0.08]]) {
+      const sp = glowSprite(g, 0xffd6aa, p[3], p[4], TEX.glow);
+      sp.position.set(p[0], p[1], p[2]);
+    }
+    /* structural columns at the glazing line */
+    for (const x of [32.2, 42.0, 54.0, 63.8]) {
+      bx(g, 0.30, rf, 0.30, x, rf / 2, 48.9, B.steel, { cast: false });
+    }
+
+    /* roof terrace: pavers, glass balustrade, pergola + plant screen */
+    planeXZ(g, gw, z1 - z0, (cx0 + x1) / 2, rf + 0.022, zc, MAT.concreteDark, { receive: true });
+    for (let x = cx0 + 3; x < x1; x += 4.0) {
+      planeXZ(g, 0.055, z1 - z0 - 0.4, x, rf + 0.032, zc, MAT.machineDark, { receive: false });
+    }
+    const railBase = rf + 0.08, railH = 1.12;
+    const railX = (x, za, zb) => {
+      plane(g, zb - za, railH, x, railBase + railH / 2, (za + zb) / 2, B.curtainGlass, { rotY: PI / 2 });
+      bx(g, 0.055, 0.065, zb - za, x, railBase + railH, (za + zb) / 2, B.steel, { cast: false });
+      for (let z = za; z <= zb + 0.01; z += 2.8) {
+        bx(g, 0.06, railH, 0.06, x, railBase + railH / 2, z, B.steel, { cast: false });
+      }
+    };
+    const railZ = (z, xa, xb) => {
+      plane(g, xb - xa, railH, (xa + xb) / 2, railBase + railH / 2, z, B.curtainGlass, {});
+      bx(g, xb - xa, 0.065, 0.055, (xa + xb) / 2, railBase + railH, z, B.steel, { cast: false });
+      for (let x = xa; x <= xb + 0.01; x += 2.8) {
+        bx(g, 0.06, railH, 0.06, x, railBase + railH / 2, z, B.steel, { cast: false });
+      }
+    };
+    railZ(z1 - 0.10, cx0, x1);
+    railZ(z0 + 0.10, cx0, 42.2);
+    railX(cx0 + 0.08, z0, z1);
+    railX(x1 - 0.08, 43.4, z1);
+    railX(x1 - 0.08, z0, 42.2);
+    /* pergola with rooftop PV over the east half of the terrace */
+    for (const p of [[52.0, 42.4], [62.2, 42.4], [52.0, 48.3], [62.2, 48.3], [57.1, 42.4], [57.1, 48.3]]) {
+      bx(g, 0.14, 2.75, 0.14, p[0], rf + 1.35, p[1], B.steel, { cast: false });
+    }
+    solarArray(g, 52.0, 62.2, 41.9, 48.8, rf + 2.72);
+    for (const p of [[51.0, 48.5], [55.6, 48.5], [60.2, 48.5]]) {
+      bx(g, 2.2, 0.08, 0.9, p[0], rf + 0.78, p[1], MAT.machineWhite, { cast: false });
+      for (const ox of [-0.72, 0.72]) {
+        bx(g, 0.38, 0.72, 0.38, p[0] + ox, rf + 0.40, p[1] - 0.55, MAT.machineDark, { cast: false });
+        bx(g, 0.38, 0.72, 0.38, p[0] + ox, rf + 0.40, p[1] + 0.55, MAT.machineDark, { cast: false });
+      }
+    }
+    bx(g, 18.0, 0.05, 0.12, 48.0, rf + 1.18, z1 - 0.18, MAT.ledWarm, { cast: false, receive: false });
+    /* core roof plant and parapet */
+    roofRTU(g, 29.0, 44.6, 3.3, 2.2, 1.15, rf);
+    bx(g, coreW + 0.2, 0.28, 0.16, (x0 + cx0) / 2, rf + 0.24, z0 + 0.17, B.steel, { cast: false });
+    bx(g, coreW + 0.2, 0.28, 0.16, (x0 + cx0) / 2, rf + 0.24, z1 - 0.17, B.steel, { cast: false });
+    bx(g, 0.16, 0.28, z1 - z0, x0 + 0.08, rf + 0.24, zc, B.steel, { cast: false });
+    bx(g, 0.16, 0.28, z1 - z0, cx0 + 0.02, rf + 0.24, zc, B.steel, { cast: false });
+
+    /* external steel stair: ground -> floor 2 -> floor 3 -> roof terrace */
+    const sx0 = x1 + 0.08, sx1 = x1 + 2.65;
+    stairFlight(g, sx0, sx1, 49.1, 43.3, 0.18, f2);
+    bx(g, sx1 - sx0, 0.10, 1.05, (sx0 + sx1) / 2, f2, 42.8, MAT.machineDark, { cast: false });
+    stairFlight(g, sx0, sx1, 43.2, 49.1, f2, f3);
+    bx(g, sx1 - sx0, 0.10, 1.05, (sx0 + sx1) / 2, f3, 49.2, MAT.machineDark, { cast: false });
+    stairFlight(g, sx0, sx1, 49.1, 43.3, f3, rf);
+    bx(g, sx1 - sx0, 0.10, 1.15, (sx0 + sx1) / 2, rf, 42.8, MAT.machineDark, { cast: false });
+    for (const z of [42.55, 49.15]) {
+      bx(g, 0.14, rf + 0.8, 0.14, sx1, (rf + 0.8) / 2, z, B.steel, { cast: false });
+      bx(g, 0.14, rf + 0.8, 0.14, x1 + 0.10, (rf + 0.8) / 2, z, B.steel, { cast: false });
+    }
+    /* door portals to the stair landings */
+    for (const p of [[f2, 42.8], [f3, 48.8]]) {
+      bx(g, 0.16, 2.15, 0.13, x1 + 0.08, p[0] + 1.08, p[1] - 0.58, MAT.machineDark, { cast: false });
+      bx(g, 0.16, 2.15, 0.13, x1 + 0.08, p[0] + 1.08, p[1] + 0.58, MAT.machineDark, { cast: false });
+      bx(g, 0.16, 0.14, 1.3, x1 + 0.08, p[0] + 2.18, p[1], MAT.machineDark, { cast: false });
+    }
+    const spOffice = glowSprite(g, 0xffd2a0, 9.0, 0.18, TEX.glow);
+    spOffice.position.set(48, f2 - 0.35, z1 + 1.2);
+  }
+
+  /* ---------- 2.0 campus frontage helpers (retained campus) ---------- */
+  function parkedCar(g, x, z, mat) {
+    const cg = new T.Group();
+    cg.position.set(x, FY + 0.02, z);
+    g.add(cg);
+    bx(cg, 1.82, 0.46, 4.15, 0, 0.58, 0, mat, { cast: false });
+    bx(cg, 1.55, 0.47, 2.10, 0, 1.03, -0.10, MAT.carGlass, { cast: false });
+    bx(cg, 1.42, 0.075, 1.15, 0, 1.29, -0.20, mat, { cast: false });
+    for (const sx of [-0.88, 0.88]) {
+      for (const sz of [-1.30, 1.30]) {
+        addCylinder(cg, 0.31, 0.31, 0.22, 12, sx, 0.32, sz, MAT.rubber, { rotZ: PI / 2, cast: false });
+      }
+    }
+    bx(cg, 0.32, 0.13, 0.04, -0.55, 0.70, 2.09, MAT.ledWhite, { cast: false });
+    bx(cg, 0.32, 0.13, 0.04, 0.55, 0.70, 2.09, MAT.ledWhite, { cast: false });
+    bx(cg, 0.32, 0.10, 0.04, -0.55, 0.72, -2.09, MAT.ledRed, { cast: false });
+    bx(cg, 0.32, 0.10, 0.04, 0.55, 0.72, -2.09, MAT.ledRed, { cast: false });
+    bx(cg, 1.46, 0.07, 0.08, 0, 0.38, 2.06, B.steel, { cast: false });
+    bx(cg, 1.46, 0.07, 0.08, 0, 0.38, -2.06, B.steel, { cast: false });
+  }
+
+  function campusLamp(g, x, z, armDx) {
+    const h = 6.5;
+    bxB(g, 0.32, 0.16, 0.32, x, FY, z, MAT.concreteDark, { cast: false });
+    cylB(g, 0.09, 0.13, h, 10, x, FY, z, MAT.machineDark, { cast: false });
+    lineBetween(g, [x, FY + h - 0.35, z], [x + armDx, FY + h - 0.08, z], 0.042, B.steel);
+    bx(g, 0.82, 0.085, 0.19, x + armDx * 1.03, FY + h - 0.06, z, MAT.machineDark, { cast: false });
+    bx(g, 0.56, 0.035, 0.11, x + armDx * 1.06, FY + h - 0.12, z, MAT.ledWhite, { cast: false, receive: false });
+  }
+
+  function solarCarport(g, x0, x1, z0, z1, postXs) {
+    for (const x of postXs) {
+      for (const z of [z0 + 0.38, z1 - 0.38]) {
+        bx(g, 0.16, 4.72, 0.16, x, FY + 2.36, z, B.steel, { cast: false });
+        bxB(g, 0.32, 0.10, 0.32, x, FY, z, MAT.concreteDark, { cast: false });
+      }
+      bx(g, 0.16, 0.16, z1 - z0 - 0.62, x, FY + 4.72, (z0 + z1) / 2, B.steel, { cast: false });
+    }
+    bx(g, x1 - x0, 0.16, 0.20, (x0 + x1) / 2, FY + 4.72, z0 + 0.38, B.steel, { cast: false });
+    bx(g, x1 - x0, 0.16, 0.20, (x0 + x1) / 2, FY + 4.72, z1 - 0.38, B.steel, { cast: false });
+    solarArray(g, x0 - 0.10, x1 + 0.10, z0 - 0.08, z1 + 0.08, FY + 4.96);
+    bx(g, x1 - x0 - 0.6, 0.04, 0.08, (x0 + x1) / 2, FY + 4.62, z1 - 0.50, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, x1 - x0 + 0.2, 0.18, 0.10, (x0 + x1) / 2, FY + 4.80, z1 + 0.12, B.steel, { cast: false });
+  }
+
+  function parkingLot(g, x0, x1, z0, z1, signSlot, cars) {
+    const nStart = x0 + 0.6;
+    const bays = Math.floor((x1 - x0 - 1.2) / 2.6);
+    const zN = z0 + 2.7, zS = z1 - 2.7;
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    planeXZ(g, x1 - x0 + 1.0, z1 - z0 + 0.8, cx, FY + 0.030, cz, MAT.asphalt, { receive: true });
+    for (let i = 0; i <= bays; i++) {
+      const x = nStart + i * 2.6;
+      for (const rz of [zN, zS]) {
+        planeXZ(g, 0.085, 4.55, x, FY + 0.043, rz, MAT.machineWhite, { receive: false });
+      }
+    }
+    for (const rz of [zN - 2.3, zN + 2.3, zS - 2.3, zS + 2.3]) {
+      planeXZ(g, bays * 2.6, 0.085, nStart + bays * 1.3, FY + 0.043, rz, MAT.machineWhite, { receive: false });
+    }
+    for (let x = nStart + 1.3; x < nStart + bays * 2.6; x += 5.2) {
+      planeXZ(g, 2.0, 0.075, x, FY + 0.043, (zN + zS) / 2, MAT.machineWhite, { receive: false });
+    }
+    const postXs = [];
+    for (let i = 0; i <= bays; i += 4) postXs.push(nStart + i * 2.6);
+    solarCarport(g, x0 - 0.1, x1 + 0.1, z0 - 0.35, zN + 2.65, postXs);
+    solarCarport(g, x0 - 0.1, x1 + 0.1, zS - 2.65, z1 + 0.35, postXs);
+    /* lot entrance sign on a slim galvanized post */
+    const sx = x0 + 1.9, sz = z0 - 1.85;
+    bxB(g, 0.42, 0.22, 0.42, sx, FY, sz, MAT.concreteDark, { cast: false });
+    bx(g, 0.11, 3.5, 0.11, sx, FY + 1.75, sz, B.steel, { cast: false });
+    bx(g, 2.9, 1.55, 0.12, sx, FY + 3.28, sz + 0.06, MAT.machineDark, { cast: false });
+    signQuad(g, signSlot, 2.7, 1.35, sx, FY + 3.28, sz + 0.135, 0);
+    for (const c of cars) {
+      const [row, idx, mi] = c;
+      parkedCar(g, nStart + (idx + 0.5) * 2.6, row === 0 ? zN + 0.08 : zS - 0.08,
+        MAT.paintBody[mi % MAT.paintBody.length]);
+    }
+  }
+
+  function barrierArm(g, px, pz, dir) {
+    const arm = new T.Group();
+    arm.position.set(px, FY + 1.02, pz);
+    arm.rotation.z = dir * 1.08;
+    g.add(arm);
+    bx(arm, 4.6, 0.12, 0.12, dir * 2.3, 0, 0, MAT.yellow, { cast: false });
+    for (let k = 0; k < 4; k++) {
+      bx(arm, 0.34, 0.13, 0.13, dir * (0.5 + k * 1.15), 0, 0, MAT.machineDark, { cast: false });
+    }
+    bxB(g, 0.42, 1.06, 0.42, px, FY, pz, MAT.machineDark, { cast: false });
+    bx(g, 0.50, 0.12, 0.50, px, FY + 1.10, pz, MAT.yellow, { cast: false });
+  }
+
+  function buildFrontCampus(g) {
+    const zF = 92.0, gL = 42.0, gR = 54.0;
+    /* extended campus ground; 2.5 m strip outside the fence frames the gate */
+    bx(g, 224, 0.18, 29.6, 0, FY - 0.08, 79.7, B.apron, { cast: false, receive: true });
+    bx(g, 36, 0.16, 13.4, 48, FY - 0.074, 98.9, B.apron, { cast: false, receive: true });
+    /* outer fence: side extensions + new south run, broken by the main gate */
+    fenceRun(g, -112, 62, -112, zF);
+    fenceRun(g, 112, 62, 112, zF);
+    fenceRun(g, -112, zF, gL, zF);
+    fenceRun(g, gR, zF, 112, zF);
+    bxB(g, gL + 112, 0.42, 0.28, (-112 + gL) / 2, FY, zF, MAT.concreteDark, { cast: false });
+    bxB(g, 112 - gR, 0.42, 0.28, (gR + 112) / 2, FY, zF, MAT.concreteDark, { cast: false });
+
+    /* central boulevard: gate -> service road, plus the public approach outside */
+    planeXZ(g, 11, 36.2, 48, FY + 0.032, 74.1, MAT.asphalt, { receive: true });
+    planeXZ(g, 11, 13.4, 48, FY + 0.020, 99.1, MAT.asphalt, { receive: true });
+    for (const x of [42.7, 53.3]) {
+      planeXZ(g, 0.14, 35.4, x, FY + 0.044, 74.2, MAT.machineWhite, { receive: false });
+      planeXZ(g, 0.14, 13.0, x, FY + 0.034, 99.2, MAT.machineWhite, { receive: false });
+    }
+    for (let z = 58.4; z <= 89.4; z += 5.2) {
+      planeXZ(g, 0.14, 2.4, 48, FY + 0.046, z, MAT.machineWhite, { receive: false });
+    }
+    for (let z = 94.0; z <= 104.0; z += 4.4) {
+      planeXZ(g, 0.14, 2.1, 48, FY + 0.036, z, MAT.machineWhite, { receive: false });
+    }
+    /* zebra crossing from the office entrance to the boulevard */
+    for (let z = 52.5; z <= 55.6; z += 0.72) {
+      planeXZ(g, 9.6, 0.38, 48, FY + 0.048, z, MAT.machineWhite, { receive: false });
+    }
+    planeXZ(g, 9.7, 0.22, 48, FY + 0.048, 56.0, MAT.machineWhite, { receive: false });
+
+    /* parking lots under solar canopies (visitor west, staff east) */
+    parkingLot(g, -14.0, 39.5, 58.3, 76.9, 20, [
+      [0, 2, 0], [0, 8, 4], [0, 15, 6], [1, 5, 2], [1, 13, 1], [1, 17, 5],
+    ]);
+    parkingLot(g, 57.5, 101.0, 58.3, 76.9, 21, [
+      /* east lot north row: bays 0–3 are the 2.0 charging/delivery bays */
+      [0, 0, 3], [0, 2, 1], [0, 3, 0], [0, 10, 7], [0, 14, 2], [1, 4, 6], [1, 10, 0], [1, 15, 4],
+    ]);
+
+    /* 2.0 supercharging / delivery row: the first four bays of the east
+       staff row (x 58.1–68.5, z 58.6–63.2) under the existing solar carport.
+       This is an exterior visual cue only — no charging station, pick proxy
+       or KIT2 model is registered here (the EV module owns the interior test). */
+    for (const x of [59.4, 62.0, 64.6, 67.2]) {
+      /* teal EV bay threshold + slim DC fast-charge pedestal at each bay nose */
+      planeXZ(g, 1.8, 0.10, x, FY + 0.047, 63.38, MAT.ledGreen, { receive: false });
+      bxB(g, 0.34, 0.12, 0.34, x, FY, 63.55, MAT.concreteDark, { cast: false });
+      bx(g, 0.25, 1.95, 0.22, x, FY + 1.10, 63.55, MAT.machineDark, { cast: false });
+      bx(g, 0.32, 0.10, 0.28, x, FY + 2.13, 63.55, B.steel, { cast: false });
+      plane(g, 0.22, 0.30, x, FY + 1.65, 63.66, MAT.screen, {});
+      bx(g, 0.16, 0.045, 0.05, x, FY + 1.40, 63.675, MAT.ledGreen, { cast: false, receive: false });
+      bx(g, 0.16, 0.32, 0.08, x + 0.20, FY + 1.34, 63.53, MAT.machineWhite, { cast: false });
+      lineBetween(g, [x + 0.18, FY + 1.24, 63.55], [x + 0.32, FY + 0.78, 63.66], 0.022, MAT.rubber);
+      lineBetween(g, [x + 0.32, FY + 0.78, 63.66], [x + 0.18, FY + 0.46, 63.82], 0.022, MAT.rubber);
+    }
+    /* illuminated charging / delivery pylon on the lot edge */
+    bxB(g, 0.44, 0.22, 0.44, 66.3, FY, 56.3, MAT.concreteDark, { cast: false });
+    bx(g, 0.11, 3.7, 0.11, 66.3, FY + 1.85, 56.3, B.steel, { cast: false });
+    bx(g, 3.9, 1.9, 0.12, 66.3, FY + 3.34, 56.36, MAT.machineDark, { cast: false });
+    signQuad(g, 24, 3.66, 1.72, 66.3, FY + 3.34, 56.43, 0);
+    /* Large fascia board hung from the existing solar carport over the four
+       charging bays so the 3.0 charging/delivery cue reads from the landing. */
+    bx(g, 9.8, 2.0, 0.14, 63.3, FY + 4.35, 63.86, MAT.machineDark, { cast: false });
+    signQuad(g, 24, 9.4, 1.85, 63.3, FY + 4.35, 63.95, 0);
+    bx(g, 9.2, 0.05, 0.06, 63.3, FY + 3.34, 63.97, MAT.ledGreen, { cast: false, receive: false });
+    bx(g, 9.2, 0.05, 0.06, 63.3, FY + 5.36, 63.97, MAT.ledGreen, { cast: false, receive: false });
+
+    /* forecourt: pale concrete, twin reflecting basins and low light lines */
+    planeXZ(g, 26.2, 14.0, 29.1, FY + 0.036, 84.7, B.apron, { receive: true });
+    planeXZ(g, 26.2, 14.0, 66.9, FY + 0.036, 84.7, B.apron, { receive: true });
+    for (const z of [78.0, 91.2]) {
+      for (const xm of [29.1, 66.9]) {
+        planeXZ(g, 26.2, 0.16, xm, FY + 0.048, z, MAT.concreteDark, { receive: false });
+      }
+    }
+    for (const xx of [[24.5, 36.0], [60.0, 71.5]]) {
+      const xa = xx[0], xb = xx[1], xm = (xa + xb) / 2;
+      bxB(g, xb - xa, 0.36, 4.6, xm, FY, 83.4, MAT.concreteDark, { cast: false });
+      planeXZ(g, xb - xa - 0.5, 4.1, xm, FY + 0.372, 83.4, MAT.glassDark, { receive: true });
+      bx(g, xb - xa - 0.4, 0.045, 0.06, xm, FY + 0.40, 85.72, MAT.ledWarm, { cast: false, receive: false });
+      for (const ox of [xa, xb]) {
+        cylB(g, 0.12, 0.14, 0.86, 10, ox, FY, 86.1, MAT.machineDark, { cast: false });
+        cylB(g, 0.125, 0.125, 0.09, 10, ox, FY + 0.68, 86.1, MAT.ledWarm, { cast: false, receive: false });
+      }
+    }
+    /* boulevard lamps (two pairs in the forecourt, three pairs at the lots) */
+    for (const z of [63, 71, 79, 87, 99]) {
+      campusLamp(g, 41.1, z, 1.9);
+      campusLamp(g, 54.9, z, -1.9);
+    }
+
+    /* main gate portal + illuminated campus board */
+    for (const x of [41.65, 54.35]) {
+      bxB(g, 0.95, 0.38, 1.35, x, FY, zF, MAT.concreteDark, { cast: false });
+      bxB(g, 0.85, 7.55, 1.10, x, FY + 0.38, zF, B.steel, { cast: false });
+      bx(g, 0.42, 5.1, 0.06, x - 0.20, FY + 4.0, zF + 0.59, MAT.machineDark, { cast: false });
+      bx(g, 0.42, 5.1, 0.06, x + 0.20, FY + 4.0, zF + 0.59, MAT.machineDark, { cast: false });
+      bx(g, 0.06, 4.2, 0.07, x, FY + 4.1, zF + 0.63, MAT.ledWarm, { cast: false, receive: false });
+    }
+    bx(g, 14.5, 0.62, 1.05, 48, FY + 7.32, zF, B.steel, { cast: false });
+    bx(g, 12.4, 0.07, 0.10, 48, FY + 4.86, zF + 0.66, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 11.7, 2.36, 0.20, 48, FY + 6.06, zF + 0.44, MAT.machineDark, { cast: false });
+    signQuad(g, 18, 11.2, 2.12, 48, FY + 6.06, zF + 0.55, 0);
+
+    /* glazed gatehouse, east of the opening */
+    const hx0 = 55.2, hx1 = 60.6, hz0 = 88.3, hz1 = 91.7;
+    const hcx = (hx0 + hx1) / 2, hcz = (hz0 + hz1) / 2;
+    bxB(g, hx1 - hx0 + 1.3, 0.22, hz1 - hz0 + 1.2, hcx, FY, hcz, MAT.concreteDark, { cast: false });
+    bxB(g, hx1 - hx0, 0.16, hz1 - hz0, hcx, FY + 0.22, hcz, MAT.machineDark, { cast: false });
+    bxB(g, hx1 - hx0, 2.62, 0.14, hcx, FY + 0.38, hz0 + 0.07, MAT.machineDark, { cast: false });
+    bxB(g, 0.14, 2.62, hz1 - hz0, hx1 - 0.07, FY + 0.38, hcz, MAT.machineDark, { cast: false });
+    plane(g, hx1 - hx0 - 0.16, 2.56, hcx, FY + 1.70, hz1 - 0.02, B.curtainGlass, {});
+    plane(g, hz1 - hz0 - 0.16, 2.56, hx0 + 0.02, FY + 1.70, hcz, B.curtainGlass, { rotY: -PI / 2 });
+    for (const x of [hx0, hx1, hcx]) {
+      for (const z of [hz0, hz1]) bx(g, 0.11, 2.8, 0.11, x, FY + 1.62, z, B.steel, { cast: false });
+    }
+    bxB(g, hx1 - hx0 + 1.5, 0.22, hz1 - hz0 + 1.5, hcx, FY + 2.84, hcz, B.steel, { cast: false });
+    bx(g, hx1 - hx0 + 0.8, 0.07, 0.08, hcx, FY + 3.08, hz1 + 0.68, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 1.9, 0.86, 0.62, hcx, FY + 0.82, hcz + 0.2, MAT.machineWhite, { cast: false });
+    bx(g, 0.62, 0.42, 0.06, hcx, FY + 1.28, hcz - 0.16, MAT.screen, { cast: false });
+    bx(g, 2.0, 0.05, 0.16, hcx, FY + 2.72, hcz, MAT.ledWarm, { cast: false, receive: false });
+    bx(g, 3.0, 1.25, 0.16, hcx, FY + 3.28, hz1 + 0.82, MAT.machineDark, { cast: false });
+    signQuad(g, 22, 2.8, 1.1, hcx, FY + 3.28, hz1 + 0.91, 0);
+    /* two-lane boom barriers, shown raised for the night shift */
+    barrierArm(g, 42.75, 90.65, 1);
+    barrierArm(g, 53.25, 90.65, -1);
+    for (const x of [39.5, 56.5]) {
+      for (const z of [91.0]) {
+        cylB(g, 0.12, 0.14, 0.92, 10, x, FY, z, MAT.machineDark, { cast: false });
+        cylB(g, 0.125, 0.125, 0.09, 10, x, FY + 0.72, z, MAT.ledWarm, { cast: false, receive: false });
+      }
+    }
+
+    /* upgraded loading-dock forecourt: fresh illuminated dock boards */
+    for (const d of AX.inboundDocks) {
+      bx(g, 0.18, 1.65, 3.0, WEST_FACE - 0.96, FY + 6.72, d.z, MAT.machineDark, { cast: false });
+      signQuad(g, 9, 2.8, 1.35, WEST_FACE - 1.08, FY + 6.72, d.z, -PI / 2);
+    }
+    for (const d of AX.outboundDocks) {
+      bx(g, 0.18, 1.65, 3.0, EAST_FACE + 0.96, FY + 6.72, d.z, MAT.machineDark, { cast: false });
+      signQuad(g, 10, 2.8, 1.35, EAST_FACE + 1.08, FY + 6.72, d.z, PI / 2);
+    }
+
+    /* solar + storage hub east of the staff lot */
+    bxB(g, 8.0, 0.16, 12.0, 105.0, FY, 66.8, MAT.concreteDark, { cast: false });
+    for (const z of [63.5, 70.0]) {
+      bxB(g, 2.7, 2.8, 6.0, 105.6, FY + 0.16, z, MAT.container, { cast: false });
+      for (const oz of [-1.7, 0, 1.7]) {
+        bx(g, 0.08, 2.0, 1.3, 104.22, FY + 1.55, z + oz, MAT.machineDark, { cast: false });
+      }
+      bx(g, 1.8, 0.16, 1.8, 105.6, FY + 3.06, z, MAT.machineDark, { cast: false });
+      for (const oz of [-0.5, 0.5]) {
+        cylB(g, 0.52, 0.52, 0.12, 12, 105.6, FY + 3.14, z + oz, MAT.galv, { cast: false });
+      }
+      bx(g, 0.07, 0.10, 1.4, 104.18, FY + 2.3, z, MAT.ledGreen, { cast: false, receive: false });
+    }
+    bx(g, 0.12, 2.8, 0.12, 102.3, FY + 1.4, 61.4, B.steel, { cast: false });
+    signQuad(g, 14, 2.6, 1.30, 102.3, FY + 2.65, 61.46, 0);
+  }
+
+  function buildFullShell(parent) {
+    const sg = new T.Group();
+    sg.name = "building-full-shell";
+
+    buildMainRoof(sg);
+    buildHighBayVolume(sg);
+
+    /* Main-hall south wall. The high-bay section is now the glass tower. */
+    wallBandsX(sg, HZ1 + WALL_T / 2, WALL_T, 1, SH.hbX1, HX1, 0, SH.mainTop);
+
+    /* External pilasters / downpipe rhythm break the long elevations. */
+    for (const x of [-36, -24, -12, 0, 12, 24, 36, 48, 60, 72]) {
+      facadePilasterX(sg, HZ1 + 0.04, x, 1.1, SH.mainTop - 0.1);
+    }
+    /* eave shadow line around the hall (above the window band) */
+    bx(sg, 156.4, 0.16, 0.20, 0, SH.mainEave, HZ0 + 0.11, MAT.machineDark, { cast: false });
+    bx(sg, 0.20, 0.16, 80.4, HX1 - 0.11, SH.mainEave, 0, MAT.machineDark, { cast: false });
+    bx(sg, HX1 - SH.hbX1, 0.16, 0.20, (HX1 + SH.hbX1) / 2, SH.mainEave, HZ1 - 0.11, MAT.machineDark, { cast: false });
+    bx(sg, 0.20, 0.16, 80.4, HX0 + 0.11, SH.mainEave, 0, MAT.machineDark, { cast: false });
+    addWallRoofCaps(sg);
+    /* Existing N/E walls stop at their old eave cap (16.12 m). Carry them
+       up to the new parapet line so the main roof is fully contained. */
+    wallBandsX(sg, HZ0 - WALL_T / 2, WALL_T, -1, SH.hbX1, HX1, 16.12, SH.mainTop);
+    wallBandsZ(sg, HX1 + WALL_T / 2, WALL_T, 1, HZ0 - WALL_T, HZ1 + WALL_T, 16.12, SH.mainTop);
+    /* Full-shell wayfinding: exterior boards use the same physical atlas. */
+    signQuad(sg, 0, 8.0, 4.0, 10, 13.6, HZ1 + 0.58, 0);
+    signQuad(sg, 1, 4.2, 2.1, -18, 6.3, HZ1 + 0.58, 0);
+    /* 2.0 product billboard on the east half of the main fascia, clear of
+       the pilasters at x=60/72 and above the operations-centre roof. */
+    bx(sg, 6.9, 2.9, 0.16, 67.4, 13.5, HZ1 + 0.48, MAT.machineDark, { cast: false });
+    signQuad(sg, 23, 6.6, 2.6, 67.4, 13.5, HZ1 + 0.58, 0);
+    bx(sg, 6.0, 0.055, 0.06, 67.4, 12.08, HZ1 + 0.60, MAT.ledWarm, { cast: false, receive: false });
+
+    buildOperationsCenter(sg);
+    buildFrontCampus(sg);
+    buildShellLighting(sg);
+
+    sg.visible = false;
+    mergeStatic(sg);
+    parent.add(sg);
+    return sg;
+  }
+
+  /* ============================================================
+     7d · CLOSE ARCHITECTURE — services, safety and maintenance
+     ------------------------------------------------------------
+     These live in KIT2 close-range groups so the overview stays as
+     clean as v1. Everything has a physical reason: cable routes,
+     hydrant pans, access platforms, charging-bay kerbs, etc.
+     ============================================================ */
+  function closeArch(parent, name, maxDist, tags) {
+    if (window.KIT2 && KIT2.closeGroup) {
+      return KIT2.closeGroup(parent, name, { maxDist: maxDist, tags: tags || ["architecture"] });
+    }
+    const cg = new T.Group();
+    cg.name = name;
+    parent.add(cg);
+    return cg;
+  }
+
+  function finishClose(cg) {
+    cg.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh) return;
+      o.castShadow = false;
+      o.receiveShadow = true;
+    });
+    mergeStatic(cg);
+    return cg;
+  }
+
+  function floorTrenchX(cg, x0, x1, z, width) {
+    planeXZ(cg, x1 - x0, width, (x0 + x1) / 2, 0.034, z, MAT.steelDark, { receive: false });
+    bx(cg, x1 - x0, 0.018, 0.045, (x0 + x1) / 2, 0.045, z - width / 2, MAT.galv, { cast: false, receive: false });
+    bx(cg, x1 - x0, 0.018, 0.045, (x0 + x1) / 2, 0.045, z + width / 2, MAT.galv, { cast: false, receive: false });
+    for (let x = x0 + 0.30; x < x1; x += 0.58) {
+      bx(cg, 0.045, 0.024, width * 0.78, x, 0.047, z, MAT.galv, { cast: false, receive: false });
+    }
+  }
+
+  function drainGrate(cg, x, z, w, d) {
+    planeXZ(cg, w, d, x, 0.036, z, MAT.steelDark, { receive: false });
+    for (let ox = -w / 2 + 0.10; ox < w / 2; ox += 0.16) {
+      bx(cg, 0.035, 0.022, d * 0.84, x + ox, 0.047, z, MAT.galv, { cast: false, receive: false });
+    }
+    for (let oz = -d / 2 + 0.09; oz < d / 2; oz += 0.18) {
+      bx(cg, w * 0.86, 0.022, 0.035, x, 0.048, z + oz, MAT.galv, { cast: false, receive: false });
+    }
+  }
+
+  function bollardY(cg, x, z, h) {
+    cylB(cg, 0.105, 0.125, h || 0.95, 10, x, 0, z, MAT.yellow, { cast: false });
+    cylB(cg, 0.115, 0.115, 0.10, 10, x, 0.72, z, MAT.machineDark, { cast: false });
+  }
+
+  function northServiceRun(cg, x0, x1) {
+    const zt = HZ0 + 0.43;
+    /* galvanised cable tray on brackets */
+    bx(cg, x1 - x0, 0.055, 0.44, (x0 + x1) / 2, 3.62, zt + 0.04, MAT.galv, { cast: false });
+    bx(cg, x1 - x0, 0.14, 0.045, (x0 + x1) / 2, 3.70, zt + 0.24, MAT.galv, { cast: false });
+    bx(cg, x1 - x0, 0.14, 0.045, (x0 + x1) / 2, 3.70, zt - 0.16, MAT.galv, { cast: false });
+    for (let x = x0 + 1.0; x < x1; x += 3.0) {
+      bx(cg, 0.06, 0.22, 0.36, x, 3.52, zt + 0.02, B.steel, { cast: false });
+      lineBetween(cg, [x, 3.62, zt + 0.02], [x, 4.95, HZ0 + 0.10], 0.018, B.steel);
+    }
+    /* compressed-air header (galvanised) and a smaller fire-water main
+       (safety orange) below the cable tray; drops are added per zone. */
+    tubeX(cg, 0.058, x1 - x0, (x0 + x1) / 2, 4.42, zt - 0.02, MAT.galv, { cast: false });
+    tubeX(cg, 0.075, x1 - x0, (x0 + x1) / 2, 4.82, zt + 0.16, MAT.orangeDeep, { cast: false });
+    for (let x = x0 + 2.0; x < x1; x += 6.0) {
+      bx(cg, 0.09, 0.20, 0.06, x, 4.62, HZ0 + 0.18, B.steel, { cast: false });
+    }
+  }
+
+  function northServiceDrop(cg, x, yTop, valveY) {
+    const z = HZ0 + 0.55;
+    lineBetween(cg, [x, yTop, HZ0 + 0.41], [x, yTop, z], 0.052, MAT.galv);
+    lineBetween(cg, [x, yTop, z], [x, valveY || 2.4, z], 0.052, MAT.galv);
+    cylB(cg, 0.10, 0.10, 0.11, 10, x, (valveY || 2.4) - 0.06, z, MAT.orangeDeep, { cast: false });
+    cylB(cg, 0.07, 0.07, 0.22, 8, x, (valveY || 2.4) + 0.12, z, MAT.galv, { cast: false });
+  }
+
+  function fireCabinetX(cg, x, y, z, facing) {
+    /* wall-mounted extinguisher cabinet; facing = -1 for west wall, +1 east */
+    bx(cg, 0.22, 0.72, 0.54, x, y, z, MAT.orangeDeep, { cast: false });
+    bx(cg, 0.04, 0.48, 0.36, x + facing * 0.12, y + 0.04, z, MAT.machineWhite, { cast: false });
+    bx(cg, 0.05, 0.10, 0.10, x + facing * 0.14, y + 0.26, z, MAT.ledRed, { cast: false });
+    bx(cg, 0.26, 0.06, 0.60, x, y + 0.42, z, B.steel, { cast: false });
+  }
+
+  /* North-wall cabinets face south (+z); keep them off the X-facing helper. */
+  function fireCabinetNorth(cg, x, y, z) {
+    bx(cg, 0.54, 0.72, 0.22, x, y, z, MAT.orangeDeep, { cast: false });
+    bx(cg, 0.36, 0.48, 0.04, x, y + 0.04, z + 0.12, MAT.machineWhite, { cast: false });
+    bx(cg, 0.10, 0.10, 0.05, x, y + 0.26, z + 0.15, MAT.ledRed, { cast: false });
+    bx(cg, 0.60, 0.06, 0.26, x, y + 0.42, z, B.steel, { cast: false });
+  }
+
+  function kerbRectXZ(cg, x0, x1, z0, z1, h, gapSide, baseY) {
+    h = h || 0.11;
+    const b = baseY || 0;
+    const t = 0.14;
+    bx(cg, x1 - x0, h, t, (x0 + x1) / 2, b + h / 2, z0, MAT.concreteDark, { cast: false });
+    bx(cg, x1 - x0, h, t, (x0 + x1) / 2, b + h / 2, z1, MAT.concreteDark, { cast: false });
+    if (gapSide !== "west") bx(cg, t, h, z1 - z0, x0, b + h / 2, (z0 + z1) / 2, MAT.concreteDark, { cast: false });
+    if (gapSide !== "east") bx(cg, t, h, z1 - z0, x1, b + h / 2, (z0 + z1) / 2, MAT.concreteDark, { cast: false });
+  }
+
+  function safetyShower(cg, x, z) {
+    planeXZ(cg, 1.5, 1.5, x, 0.040, z, B.haz, { receive: false });
+    bx(cg, 0.10, 2.35, 0.10, x + 0.30, 1.175, z + 0.14, MAT.galv, { cast: false });
+    lineBetween(cg, [x + 0.30, 2.25, z + 0.14], [x + 0.02, 2.16, z + 0.02], 0.045, MAT.galv);
+    cylB(cg, 0.16, 0.22, 0.12, 12, x + 0.02, 2.13, z + 0.02, MAT.machineWhite, { cast: false });
+    /* eye-wash bowl and pull rods */
+    cylB(cg, 0.22, 0.18, 0.18, 12, x + 0.10, 0.82, z + 0.20, MAT.machineWhite, { cast: false });
+    bx(cg, 0.32, 0.06, 0.32, x + 0.10, 0.80, z + 0.20, MAT.galv, { cast: false });
+    bx(cg, 0.38, 0.05, 0.05, x + 0.10, 2.40, z + 0.60, MAT.orangeDeep, { cast: false });
+    bx(cg, 0.05, 0.05, 0.38, x + 0.10, 2.22, z + 0.44, MAT.orangeDeep, { cast: false });
+    bx(cg, 0.40, 0.10, 0.40, x + 0.10, 0.05, z + 0.20, MAT.yellow, { cast: false });
+  }
+
+  function roofCatwalk(cg) {
+    const x0 = 21.0, x1 = 61.0, zc = -35.0, w = 1.15;
+    const deckY = RY + 0.40;
+    bx(cg, x1 - x0, 0.07, w, (x0 + x1) / 2, deckY, zc, MAT.galv, { cast: false });
+    for (let x = x0 + 0.2; x < x1; x += 2.0) {
+      bx(cg, 0.08, 0.11, w, x, deckY - 0.09, zc, B.steel, { cast: false });
+    }
+    for (const zz of [zc - w / 2, zc + w / 2]) {
+      for (let x = x0; x <= x1; x += 2.5) {
+        bx(cg, 0.055, 1.05, 0.055, x, deckY + 0.53, zz, B.steel, { cast: false });
+      }
+      bx(cg, x1 - x0, 0.055, 0.055, (x0 + x1) / 2, deckY + 1.06, zz, B.steel, { cast: false });
+      bx(cg, x1 - x0, 0.04, 0.04, (x0 + x1) / 2, deckY + 0.58, zz, MAT.galv, { cast: false });
+      for (let x = x0; x < x1; x += 4.0) {
+        bx(cg, 1.0, 0.04, 0.04, x, deckY + 0.58, zz, MAT.galv, { cast: false });
+      }
+    }
+    /* east-end access ladder from the hall floor */
+    const lx = 61.55;
+    for (const zz of [zc - 0.27, zc + 0.27]) {
+      bx(cg, 0.07, 4.62, 0.07, lx, 2.31, zz, B.steel, { cast: false });
+    }
+    for (let y = 0.32; y < 4.58; y += 0.34) {
+      bx(cg, 0.04, 0.04, 0.58, lx, y, zc, MAT.galv, { cast: false });
+    }
+    for (const y of [2.1, 3.4]) {
+      const hoop = new T.TorusGeometry(0.37, 0.025, 5, 12, PI);
+      const hm = new T.Mesh(hoop, MAT.galv);
+      hm.rotation.set(0, 0, PI / 2);
+      hm.position.set(lx, y, zc);
+      hm.castShadow = false; hm.receiveShadow = false;
+      cg.add(hm);
+    }
+    bx(cg, 0.70, 0.07, 1.15, 61.35, deckY - 0.02, zc, MAT.galv, { cast: false });
+  }
+
+  function compressedAirStation(cg) {
+    const cx = 68.55, cz = -36.35;
+    /* containment kerb and drip pan, deliberately open toward the aisle */
+    bxB(cg, 5.3, 0.16, 2.8, cx, 0, cz, MAT.concreteDark, { cast: false });
+    kerbRectXZ(cg, cx - 2.55, cx + 2.55, cz - 1.3, cz + 1.3, 0.10, "west", 0.16);
+    floorTrenchX(cg, cx - 1.5, cx + 1.5, cz + 1.48, 0.25);
+    /* vertical receiver */
+    const rx = 66.55, rz = -36.55;
+    bxB(cg, 1.5, 0.14, 1.5, rx, 0.16, rz, MAT.concreteDark, { cast: false });
+    cylB(cg, 0.62, 0.68, 2.15, 18, rx, 0.30, rz, MAT.machineWhite, { receive: true });
+    cylB(cg, 0.66, 0.66, 0.12, 18, rx, 2.45, rz, MAT.galv, { cast: false });
+    cylB(cg, 0.20, 0.24, 0.28, 12, rx, 2.56, rz, MAT.machineDark, { cast: false });
+    for (const lx of [rx - 0.45, rx + 0.45]) {
+      for (const lz of [rz - 0.45, rz + 0.45]) {
+        bx(cg, 0.14, 0.95, 0.14, lx, 0.48, lz, MAT.galv, { cast: false });
+      }
+    }
+    bx(cg, 0.05, 0.22, 0.22, rx + 0.66, 1.6, rz, MAT.machineDark, { cast: false });
+    /* compressor skid */
+    const kx = 69.25, kz = -36.5;
+    bxB(cg, 2.2, 0.20, 1.35, kx, 0.16, kz, MAT.machineGrey, { receive: true });
+    bxB(cg, 2.05, 1.05, 1.20, kx, 0.36, kz, MAT.machineWhite, { receive: true });
+    bx(cg, 2.10, 0.09, 1.25, kx, 1.46, kz, MAT.machineDark, { cast: false });
+    for (let i = 0; i < 6; i++) bx(cg, 1.65, 0.045, 0.03, kx, 0.55 + i * 0.14, kz + 0.62, MAT.machineDark, { cast: false });
+    cylB(cg, 0.22, 0.22, 0.10, 14, kx + 0.72, 1.50, kz, MAT.machineDark, { cast: false });
+    /* dryer and control box */
+    bxB(cg, 0.72, 1.30, 0.72, 70.65, 0.16, -36.30, MAT.machineGrey, { receive: true });
+    bx(cg, 0.75, 0.08, 0.75, 70.65, 1.49, -36.30, MAT.machineDark, { cast: false });
+    bx(cg, 0.38, 0.55, 0.20, 70.65, 1.05, -35.90, MAT.screen, { cast: false });
+    /* branch from the north-wall compressed-air header */
+    lineBetween(cg, [rx, 4.42, -39.59], [rx, 4.42, -38.35], 0.055, MAT.galv);
+    lineBetween(cg, [rx, 4.42, -38.35], [rx, 2.72, -38.35], 0.055, MAT.galv);
+    lineBetween(cg, [rx, 2.72, -38.35], [rx, 2.72, -36.55], 0.055, MAT.galv);
+    lineBetween(cg, [rx, 2.72, -36.55], [rx, 2.30, -36.55], 0.055, MAT.galv);
+    lineBetween(cg, [kx - 0.4, 1.35, -36.50], [kx - 0.4, 1.35, -37.10], 0.045, MAT.galv);
+    lineBetween(cg, [kx - 0.4, 1.35, -37.10], [rx, 2.72, -37.10], 0.045, MAT.galv);
+    lineBetween(cg, [70.65, 1.50, -36.30], [70.65, 2.50, -36.30], 0.04, MAT.galv);
+    lineBetween(cg, [70.65, 2.50, -36.30], [70.65, 2.50, -38.35], 0.04, MAT.galv);
+    /* safety bollards at the open corner */
+    bollardY(cg, cx - 2.78, cz + 1.53);
+    bollardY(cg, cx + 2.78, cz + 1.53);
+    bollardY(cg, cx + 2.78, cz - 1.53);
+    fireCabinetNorth(cg, 67.25, 1.30, -39.86);
+  }
+
+  function buildArchitecturalDetails(parent) {
+    /* Z01 — cell/material high-bay service strip, AGV charging plate and rack-end protection */
+    let cg = closeArch(parent, "arch-Z01", 135, ["architecture", "Z01", "services"]);
+    northServiceRun(cg, -75.5, -51.0);
+    fireCabinetX(cg, -77.80, 1.36, -30.0, 1);
+    bollardY(cg, -77.34, 31.2);
+    floorTrenchX(cg, -75.5, -51.2, -33.15, 0.28);
+    drainGrate(cg, -51.0, -33.15, 0.55, 0.55);
+    /* low charging-bay kerb, left open toward the AGV lane */
+    kerbRectXZ(cg, -67.35, -63.45, -6.35, -3.65, 0.11, "east");
+    bollardY(cg, -67.45, -6.45);
+    bollardY(cg, -67.45, -3.55);
+    finishClose(cg);
+
+    /* Z02 — GIGA casting/stamping service trench, wall headers and drops
+       (retained 2.0 press-line grid) */
+    cg = closeArch(parent, "arch-Z02", 105, ["architecture", "Z02", "services"]);
+    northServiceRun(cg, -47.0, -14.6);
+    northServiceDrop(cg, -42.0, 4.42, 2.55);
+    northServiceDrop(cg, -24.0, 4.42, 2.55);
+    floorTrenchX(cg, -46.6, -13.6, -27.35, 0.32);
+    drainGrate(cg, -13.35, -27.35, 0.58, 0.58);
+    drainGrate(cg, -46.35, -27.35, 0.58, 0.58);
+    bollardY(cg, -47.15, -25.2);
+    bollardY(cg, -13.15, -25.2);
+    finishClose(cg);
+
+    /* Z03/Z04 — clean air / fire services, paint-area drain, safety station */
+    cg = closeArch(parent, "arch-Z03Z04", 105, ["architecture", "Z03", "Z04", "safety"]);
+    northServiceRun(cg, -14.0, 17.0);
+    northServiceDrop(cg, -9.2, 4.42, 2.35);
+    floorTrenchX(cg, -8.2, 12.5, -5.25, 0.30);
+    drainGrate(cg, 12.8, -5.25, 0.60, 0.60);
+    safetyShower(cg, -10.7, -30.4);
+    bollardY(cg, -9.4, -5.96);
+    bollardY(cg, 13.6, -5.96);
+    fireCabinetNorth(cg, 17.10, 1.30, -39.86);
+    finishClose(cg);
+
+    /* Z06/Z07 — assembly-line cable trench, EOL safety and wall alarms.
+       (These details follow the old assembly/EOL geometry, now Z06/Z07.) */
+    cg = closeArch(parent, "arch-Z06Z07", 112, ["architecture", "Z06", "Z07", "services"]);
+    floorTrenchX(cg, 18.4, 61.4, 20.00, 0.32);
+    drainGrate(cg, 61.75, 20.00, 0.60, 0.60);
+    fireCabinetNorth(cg, 62.55, 1.30, -39.86);
+    bollardY(cg, 62.15, 17.4);
+    bollardY(cg, 62.15, 22.6);
+    bollardY(cg, 74.2, 5.3);
+    bollardY(cg, 74.2, 26.7);
+    finishClose(cg);
+
+    /* Z08 support / site — support-block rooftop maintenance catwalk +
+       compressed-air station (old Z07 support close group, renumbered). */
+    cg = closeArch(parent, "arch-Z08", 120, ["architecture", "Z08", "support", "site", "services"]);
+    roofCatwalk(cg);
+    northServiceRun(cg, 61.4, 76.2);
+    compressedAirStation(cg);
+    fireCabinetX(cg, 61.32, 1.32, -30.3, 1);
+    finishClose(cg);
+  }
+
+  function syncShellMode() {
+    const full = SHELL_STATE.mode === "full";
+    if (SHELL_GROUP) SHELL_GROUP.visible = full;
+    if (CUT_GROUP) CUT_GROUP.visible = !full;
+    if (window.KIT2) window.KIT2.shellMode = SHELL_STATE.mode;
+    if (window.FACTORY_SHELL) {
+      window.FACTORY_SHELL.mode = SHELL_STATE.mode;
+      window.FACTORY_SHELL.group = SHELL_GROUP;
+      window.FACTORY_SHELL.ready = SHELL_READY;
+    }
+  }
+
+  function setShellMode(mode) {
+    if (mode !== "full" && mode !== "cutaway") return SHELL_STATE.mode;
+    SHELL_STATE.mode = mode;
+    syncShellMode();
+    return mode;
+  }
+
+  function registerShellModel(parent) {
+    if (!window.KIT2 || !window.KIT2.registerModel) return;
+    window.KIT2.registerModel({
+      id: "BUILDING",
+      zone: "SITE",
+      title: "DF-01 2.0 · GIGA FACTORY · MODEL 3 纯电轿车 / complete factory shell",
+      kind: "building",
+      stationIds: [],
+      group: parent,
+      parts: {
+        fullShell: SHELL_GROUP,
+        cutawayShell: CUT_GROUP,
+      },
+      anchors: {
+        exterior: SHELL_EXTERIOR_VIEW,
+        mainRoofCenter: { x: 15.25, y: SH.roofTop, z: 0 },
+        highBayRoofCenter: { x: -63, y: SH.hbRoofTop, z: 0 },
+        highBayEave: { x: -63, y: SH.hbEave, z: 0 },
+        sawtoothRidge: { x: 15.25, y: SH.roofTop + 2.80, z: 0 },
+        operationsCenter: { x: 45, y: 6.2, z: 45 },
+        mainGate: { x: 48, y: 4.0, z: 92 },
+        solarCanopy: { x: 12.75, y: 5.1, z: 67.6 },
+        model3Billboard: { x: 67.4, y: 13.5, z: 40.6 },
+        superchargingDelivery: { x: 63.3, y: 3.2, z: 61.0 },
+      },
+      tags: ["building", "shell", "full-envelope", "high-bay", "architecture", "2.0", "giga-factory", "model-3"],
+    });
+  }
+
+  window.FACTORY_SHELL = {
+    mode: SHELL_STATE.mode,
+    group: SHELL_GROUP,
+    exteriorView: SHELL_EXTERIOR_VIEW,
+    ready: SHELL_READY,
+    getMode: function () { return SHELL_STATE.mode; },
+    setMode: function (mode) { return setShellMode(mode); },
+    toggle: function () {
+      return setShellMode(SHELL_STATE.mode === "full" ? "cutaway" : "full");
+    },
+  };
+
+  /* ============================================================
      8 · PICK PROXIES + ANIMATION + BUILD
      ============================================================ */
   function buildPicks(g) {
     for (const z of ZONES) {
+      /* Z08 is hidden support: keep its rooms/data, but do not expose it as
+         a production-zone pick proxy or HUD target in 3.0. */
+      if (z.id === "Z08") continue;
       const cx = (z.x0 + z.x1) / 2, cz = (z.z0 + z.z1) / 2;
       addPickProxy(g, {
         kind: "zone", id: z.id, title: z.zh, zone: z.id,
@@ -1602,8 +3046,12 @@
     g.name = "building";
     scene.add(g);
 
+    CUT_GROUP = new T.Group();
+    CUT_GROUP.name = "building-cutaway-shell";
+    g.add(CUT_GROUP);
+
     buildFloor(g);
-    buildShell(g);
+    buildShell(g, CUT_GROUP);
     buildRooms(g);
     buildExterior(g);
     buildUtilityYard(g);
@@ -1620,7 +3068,23 @@
       if (NO_CAST.indexOf(o.material) >= 0) o.castShadow = false;
     });
 
+    /* The sectioned walls are merged on their own so they can be removed
+       as a single unit in full-shell mode. */
+    mergeStatic(CUT_GROUP);
+    CUT_GROUP.traverse((o) => { if (o.isMesh) o.userData.noMerge = true; });
     mergeStatic(g);
+
+    SHELL_GROUP = buildFullShell(g);
+    buildArchitecturalDetails(g);
+    SHELL_READY = true;
+    registerShellModel(g);
+    syncShellMode();
+    const api = window.FACTORY_SHELL;
+    if (api) {
+      api.group = SHELL_GROUP;
+      api.ready = true;
+      api.mode = SHELL_STATE.mode;
+    }
     return g;
   };
 })();

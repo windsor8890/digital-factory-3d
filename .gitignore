@@ -1,4 +1,5 @@
 # generated / local-only artefacts
+.DS_Store
 qa-df/**/*.png
 qa-df/**/*.jpg
 qa-df/**/*.html
@@ -6,6 +7,10 @@ qa-df/**/*.json
 qa-df/**/__pycache__/
 qa-df/lead/
 qa-df/smoke*
+qa-df/app.bundle.js
+
+# large local showcase video (kept locally; exceeds GitHub's per-file limit)
+exports/*.mp4
 
 # reference captures and legacy project outputs (not part of the DF-01 source)
 refs/

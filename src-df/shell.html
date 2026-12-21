@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DF-01 数字工厂 · 总装车间 / Digital Factory Twin</title>
+<title>DF-01 数字工厂 2.0 · Model 3 纯电工厂 / Digital Factory Twin</title>
 <meta name="description" content="A single-file interactive WebGL digital twin of an EV final-assembly factory — cutaway hall, live production line, AGV fleet and a real-time data layer.">
 <style>
   :root {
@@ -91,6 +91,17 @@
   }
   body.live .ui { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
   body.ui-hidden .ui { opacity: 0; pointer-events: none; }
+  body.shell-full #labels { display: none; }
+  body.shell-full #zoneRail { display: none; }
+  body.shell-full #btnData, body.shell-full #btnLabels { opacity: 0.35; pointer-events: none; }
+  body.shell-full #btnShell {
+    color: var(--amber); border-color: rgba(242, 167, 59, 0.26);
+  }
+  body.shell-full #hint { color: rgba(242, 167, 59, 0.72); }
+  body.shell-full #hint em { color: rgba(242, 167, 59, 0.34); }
+  body.shell-full #dock .views button.on {
+    color: var(--dim); border-color: var(--hair2); background: transparent;
+  }
 
   /* ---------- top bar ---------- */
   #topbar {
@@ -123,6 +134,11 @@
   }
   .brand h1 b { font-weight: 350; color: var(--amber); letter-spacing: 0.04em; }
   .brand h1 span { color: var(--ink2); font-weight: 300; }
+  .brand h1 em.ver {
+    font-style: normal; font-family: var(--mono); font-size: 0.48em;
+    letter-spacing: 0.08em; color: var(--dim); vertical-align: 0.28em;
+    margin-left: 5px; padding: 2px 5px; border: 1px solid var(--hair);
+  }
   .brand-sub {
     margin-top: 5px; font-family: var(--mono); font-size: 8.5px;
     letter-spacing: 0.22em; color: var(--dim); white-space: nowrap;
@@ -555,6 +571,13 @@
   body.debug #debug { display: block; }
 
   /* ---------- responsive ---------- */
+  /* With the 2.0 shell/station controls the dock is 72px wider on
+     medium desktops; compact its inline metrics before it can meet the
+     bottom-left title block. */
+  @media (max-width: 1540px) {
+    #dock { gap: 10px; padding: 8px 8px; }
+    #dock button { padding: 5px 6px; }
+  }
   @media (max-width: 1420px) {
     #titleBlock { display: none; }
   }
@@ -642,8 +665,8 @@
   <div class="brand">
     <div class="mark"><span>DF</span></div>
     <div>
-      <h1><b>DF-01</b> <span>数字工厂</span></h1>
-      <div class="brand-sub">新能源整车 · 总装车间 A &nbsp;/&nbsp; REAL-TIME DIGITAL TWIN</div>
+      <h1><b>DF-01</b> <span>数字工厂</span><em class="ver">2.0</em></h1>
+      <div class="brand-sub">MODEL 3 纯电轿车 · GIGA FACTORY &nbsp;/&nbsp; MODEL 2.0 · REAL-TIME DIGITAL TWIN</div>
     </div>
   </div>
   <div class="status">
@@ -664,7 +687,7 @@
 </header>
 
 <nav id="zoneRail" class="ui" style="--d:.35s" aria-label="车间分区">
-  <div class="rail-head"><span>车间分区</span><em>ZONES / 06</em></div>
+  <div class="rail-head"><span>车间分区</span><em>ZONES / 07</em></div>
   <ol id="zoneList"></ol>
 </nav>
 
@@ -721,8 +744,8 @@
   <header>
     <div>
       <em id="inspKind">ZONE / 分区</em>
-      <h2 id="inspTitle">冲压线</h2>
-      <p id="inspSub">PRESS LINE · Z02</p>
+      <h2 id="inspTitle">一体化压铸与冲压</h2>
+      <p id="inspSub">GIGA CASTING &amp; STAMPING · Z02</p>
     </div>
     <button id="inspClose" aria-label="关闭">×</button>
   </header>
@@ -741,17 +764,19 @@
 <footer id="dock" class="ui" style="--d:.6s">
   <div class="views" id="views">
     <button data-view="overview" class="on">总览<em>OVERVIEW</em></button>
-    <button data-view="Z01">01 立库</button>
-    <button data-view="Z02">02 冲压</button>
+    <button data-view="Z01">01 材料</button>
+    <button data-view="Z02">02 压铸</button>
     <button data-view="Z03">03 焊装</button>
     <button data-view="Z04">04 涂装</button>
-    <button data-view="Z05">05 总装</button>
-    <button data-view="Z06">06 发运</button>
+    <button data-view="Z05">05 电池</button>
+    <button data-view="Z06">06 总装</button>
+    <button data-view="Z07">07 发运</button>
   </div>
   <div class="dock-sep"></div>
   <div class="tools">
     <button id="btnData" class="on" title="数据层">数据层<em>DATA</em></button>
-    <button id="btnLabels" class="on" title="三维标签">标签<em>TAGS</em></button>
+    <button id="btnLabels" title="三维标签">标签<em>TAGS</em></button>
+    <button id="btnShell" title="查看完整厂房外观 / FULL SHELL" aria-pressed="false">完整<em>FULL</em></button>
     <button id="btnTour" title="自动巡游">巡游<em>TOUR</em></button>
     <button id="btnReset" title="复位视角">复位<em>RESET</em></button>
   </div>
@@ -760,16 +785,16 @@
 <div id="viewTag" class="ui" style="--d:.7s"><em>VIEW</em><i></i><b id="viewName">总览 · OVERVIEW</b></div>
 
 <div id="titleBlock" class="ui" style="--d:.75s">
-  <div class="tb-row"><span>PROJECT</span><b>DF-01 数字工厂</b><span>UNIT</span><b>m</b></div>
-  <div class="tb-row"><span>DWG</span><b>DF-A-01 / HALL A</b><span>SCALE</span><b>1 : 200</b></div>
-  <div class="tb-row"><span>REV</span><b>C</b><span>DATE</span><b>2026.11</b><span>STATUS</span><b>LIVE</b></div>
-  <div class="tb-note">示意数据 · DEMO TELEMETRY · WEBGL 实时孪生</div>
+  <div class="tb-row"><span>PROJECT</span><b>DF-01 · MODEL 3</b><span>UNIT</span><b>m</b></div>
+  <div class="tb-row"><span>DWG</span><b>DF-A-03 / GIGA HALL A</b><span>SCALE</span><b>1 : 200</b></div>
+  <div class="tb-row"><span>REV</span><b>E</b><span>DATE</span><b>2026.12</b><span>STATUS</span><b>LIVE</b></div>
+  <div class="tb-note">示意数据 · DEMO TELEMETRY · MODEL 2.0</div>
 </div>
 
-<div id="hint" class="ui" style="--d:.85s">拖动 旋转 · 滚轮 缩放 · 点击 设备查看<em>DRAG / ZOOM / CLICK TO INSPECT</em></div>
+<div id="hint" class="ui" style="--d:.85s"><span id="hintMain">拖动 旋转 · 滚轮 缩放 · 点击 设备查看 · S 完整厂房</span><em>DRAG / ZOOM / CLICK TO INSPECT</em></div>
 <div id="tourChapter" aria-hidden="true">
   <div class="tc-line"><i id="tourProgress"></i></div>
-  <div class="tc-row"><em id="tourIndex">01 / 09</em><b id="tourTitle">总览</b><span id="tourSub">PLANT OVERVIEW</span></div>
+  <div class="tc-row"><em id="tourIndex">01 / 10</em><b id="tourTitle">总览</b><span id="tourSub">PLANT OVERVIEW</span></div>
 </div>
 <div id="cinebars"></div>
 <div id="compass" class="ui" style="--d:.85s"><b></b><i id="compassNeedle"></i><span>N</span></div>
@@ -778,7 +803,7 @@
 <div id="veil">
   <div class="veil-inner">
     <div class="veil-mark"></div>
-    <div class="veil-text"><b>DF-01 数字工厂</b>正在连接实时孪生 · CONNECTING TWIN</div>
+    <div class="veil-text"><b>DF-01 数字工厂 2.0</b>正在构建 Model 3 工厂模型 · BUILDING THE TWIN</div>
     <div class="veil-line"><i></i></div>
   </div>
 </div>

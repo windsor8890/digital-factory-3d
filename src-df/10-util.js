@@ -83,25 +83,28 @@ function fbm(x, y, oct) {
 const HALL = { x0: -78, x1: 78, z0: -40, z1: 40, floorY: 0, trussY: 13.5, wallTop: 15.8 };
 
 const ZONES = [
-  { id: "Z01", code: "01", zh: "原材料立库", en: "RAW STORE / AS-RS", short: "RAW STORE",
+  { id: "Z01", code: "01", zh: "电芯与材料立库", en: "CELL & MATERIAL STORE", short: "CELL STORE",
     x0: -76, x1: -50, z0: -34, z1: 34,
     view: { tx: -62, ty: 6, tz: 0, azim: -0.72, elev: 0.4, dist: 86, fov: 33 } },
-  { id: "Z02", code: "02", zh: "冲压线", en: "PRESS LINE", short: "PRESS",
+  { id: "Z02", code: "02", zh: "一体化压铸与冲压", en: "GIGA CASTING & STAMPING", short: "GIGA CAST",
     x0: -47, x1: -14, z0: -34, z1: -6,
-    view: { tx: -30, ty: 4, tz: -20, azim: 0.44, elev: 0.15, dist: 36, fov: 42 } },
-  { id: "Z03", code: "03", zh: "焊装车间", en: "BODY SHOP", short: "BODY SHOP",
+    view: { tx: -29.0, ty: 5.1, tz: -19.8, azim: 0.48, elev: 0.16, dist: 34, fov: 43 } },
+  { id: "Z03", code: "03", zh: "车身焊装", en: "BODY-IN-WHITE", short: "BIW",
     x0: -47, x1: -14, z0: 6, z1: 34,
     view: { tx: -30, ty: 3, tz: 20, azim: 1.54, elev: 0.11, dist: 38, fov: 44 } },
   { id: "Z04", code: "04", zh: "涂装车间", en: "PAINT SHOP", short: "PAINT",
     x0: -9, x1: 13, z0: -33, z1: -4,
     view: { tx: 2, ty: 3, tz: -18, azim: 0.0, elev: 0.12, dist: 31, fov: 42 } },
-  { id: "Z05", code: "05", zh: "总装线", en: "FINAL ASSEMBLY", short: "ASSEMBLY",
+  { id: "Z05", code: "05", zh: "电池与电驱", en: "BATTERY & DRIVE UNIT", short: "BATTERY",
+    x0: -8, x1: 14, z0: 4, z1: 34,
+    view: { tx: 5, ty: 3.0, tz: 19, azim: -1.52, elev: 0.28, dist: 25, fov: 45 } },
+  { id: "Z06", code: "06", zh: "总装线", en: "FINAL ASSEMBLY", short: "ASSEMBLY",
     x0: 17, x1: 62, z0: 6, z1: 34,
-    view: { tx: 40, ty: 5, tz: 20, azim: -0.9, elev: 0.3, dist: 70, fov: 30 } },
-  { id: "Z06", code: "06", zh: "检测发运", en: "EOL & DISPATCH", short: "EOL",
+    view: { tx: 40, ty: 3.2, tz: 20, azim: -1.50, elev: 0.26, dist: 28, fov: 44 } },
+  { id: "Z07", code: "07", zh: "检测超充发运", en: "EOL, CHARGE & DISPATCH", short: "EOL & CHARGE",
     x0: 62, x1: 76, z0: 4, z1: 36,
-    view: { tx: 68, ty: 4, tz: 21, azim: -1.55, elev: 0.11, dist: 30, fov: 42 } },
-  { id: "Z07", code: "07", zh: "辅助区", en: "SUPPORT", short: "SUPPORT",
+    view: { tx: 68, ty: 4, tz: 23, azim: -1.48, elev: 0.14, dist: 34, fov: 42 } },
+  { id: "Z08", code: "08", zh: "辅助区", en: "SUPPORT", short: "SUPPORT",
     x0: 16, x1: 60, z0: -40, z1: -24,
     view: { tx: 38, ty: 4, tz: -32, azim: 0.08, elev: 0.2, dist: 46, fov: 40 } },
 ];
@@ -158,7 +161,7 @@ const PAL = {
   green: 0x9ed6b4,
   red: 0xff5638,
   cool: 0x9fb6c2,
-  carBodies: [0xe8e4da, 0x2c3238, 0x7e97a4, 0x9c5a3c, 0xcfd2cb],
+  carBodies: [0xe9e7e1, 0x1d3a5c, 0x5b6064, 0x9e1b1b, 0x3c3f42, 0x141518],
 };
 
 const ENVU = {
@@ -202,6 +205,32 @@ function noiseTexture(size, opts) {
       const v = lo + (hi - lo) * fbm((i / 4 % w) * 0.12 + sd, Math.floor(i / 4 / w) * 0.12 + sd, 4);
       img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
       img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, { srgb: false });
+}
+/* Tileable micro-height map for close-range material response.  Unlike the
+   photo textures used for albedo, this is only a faint bump signal; it keeps
+   large concrete/steel surfaces from reading as flat colour in 2.0 close-ups. */
+function microBumpTexture(size) {
+  const n = size || 128;
+  const waves = [
+    [2, 3, 0.18], [5, 2, 0.13], [7, 6, 0.09], [11, 9, 0.06], [17, 13, 0.035],
+  ];
+  return canvasTexture(n, n, (ctx, w, h) => {
+    const img = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let v = 0;
+        for (let i = 0; i < waves.length; i++) {
+          const q = waves[i];
+          v += q[2] * Math.sin(TAU * (q[0] * x / w + q[1] * y / h) + i * 1.73);
+        }
+        const g = clamp(128 + v * 260, 0, 255);
+        const k = (y * w + x) * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = g;
+        img.data[k + 3] = 255;
+      }
     }
     ctx.putImageData(img, 0, 0);
   }, { srgb: false });
@@ -478,6 +507,9 @@ function buildTextures() {
       ctx.fillStyle = g; ctx.fillRect(x, 0, 18, h);
     }
   }, { repeatX: 2, repeatY: 1 });
+  TEX.microBump = microBumpTexture(128);
+  TEX.microBump.repeat.set(64, 64);
+  TEX.microBump.anisotropy = 4;
 }
 /* ---------- materials ---------- */
 function matStd(hex, opts) {
@@ -502,6 +534,11 @@ function matStd(hex, opts) {
 }
 
 const MAT = {};
+function withMicroBump(m, scale) {
+  m.bumpMap = TEX.microBump;
+  m.bumpScale = scale;
+  return m;
+}
 function buildMaterials() {
   MAT.floor = new T.MeshStandardMaterial({ map: TEX.polishedConcrete, color: 0xcfc9bd, roughness: 0.66, metalness: 0.02, envMapIntensity: 0.75 });
   MAT.apron = new T.MeshStandardMaterial({ map: TEX.concrete, color: 0xa6a196, roughness: 0.84, metalness: 0.02, envMapIntensity: 0.5 });
@@ -538,7 +575,10 @@ function buildMaterials() {
   MAT.pallet = new T.MeshStandardMaterial({ map: TEX.palletWood, roughness: 0.85, metalness: 0.0 });
   MAT.cardboard = new T.MeshStandardMaterial({ map: TEX.cardboard, roughness: 0.9, metalness: 0.0 });
   MAT.fence = new T.MeshStandardMaterial({ map: TEX.meshFence, color: 0xb9bec0, transparent: true, alphaTest: 0.28, side: T.DoubleSide, roughness: 0.6, metalness: 0.4, depthWrite: true });
-  MAT.paintBody = PAL.carBodies.map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.62, envMapIntensity: 1.5 }));
+  MAT.paintBody = PAL.carBodies.map((c) => new T.MeshPhysicalMaterial({
+    color: c, roughness: 0.28, metalness: 0.62, envMapIntensity: 1.5,
+    clearcoat: 1.0, clearcoatRoughness: 0.09,
+  }));
   MAT.carGlass = new T.MeshStandardMaterial({ color: 0x141c21, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.6 });
   MAT.truckWhite = matStd(0xdcd8cf, { roughness: 0.42, metalness: 0.2, envMapIntensity: 0.8 });
   MAT.truckDark = matStd(0x2c3136, { roughness: 0.5, metalness: 0.3 });
@@ -546,6 +586,25 @@ function buildMaterials() {
   MAT.concreteDark = new T.MeshStandardMaterial({ map: TEX.concreteDark, color: 0x8a867e, roughness: 0.9, metalness: 0.0 });
   MAT.plate = new T.MeshStandardMaterial({ map: TEX.diamondPlate, color: 0xa9adb0, roughness: 0.4, metalness: 0.6, envMapIntensity: 0.85 });
   MAT.hatch = new T.MeshStandardMaterial({ map: TEX.hatch, roughness: 0.9, metalness: 0.0 });
+
+  /* 2.0 surface pass: very subtle height variation on the large hard
+     surfaces.  Bump maps cost no extra geometry and are only visible in
+     close inspection; the palette and lighting direction stay unchanged. */
+  withMicroBump(MAT.apron, 0.018);
+  withMicroBump(MAT.floor, 0.01);
+  withMicroBump(MAT.slabSide, 0.018);
+  withMicroBump(MAT.wallPanel, 0.014);
+  withMicroBump(MAT.wallInner, 0.012);
+  withMicroBump(MAT.roof, 0.012);
+  withMicroBump(MAT.steel, 0.008);
+  withMicroBump(MAT.steelDark, 0.008);
+  withMicroBump(MAT.galv, 0.008);
+  withMicroBump(MAT.machineGrey, 0.006);
+  withMicroBump(MAT.machineDark, 0.006);
+  withMicroBump(MAT.machineWhite, 0.005);
+  withMicroBump(MAT.truckWhite, 0.006);
+  withMicroBump(MAT.truckDark, 0.006);
+  withMicroBump(MAT.concreteDark, 0.016);
 }
 
 /* ---------- geometry helpers ---------- */
@@ -839,7 +898,7 @@ const SIM = {
   alarmSeq: 0,
   counts: { wip: 186, finished: 936, scrap: 2, alerts: 0 },
   agv: { active: 3, total: 4, battery: [0.82, 0.64, 0.91, 0.37] },
-  energy: { demand: 1.29, peak: 1.61, perZone: { Z01: 0.09, Z02: 0.34, Z03: 0.28, Z04: 0.31, Z05: 0.17, Z06: 0.06, Z07: 0.04 } },
+  energy: { demand: 1.31, peak: 1.62, perZone: { Z01: 0.07, Z02: 0.30, Z03: 0.22, Z04: 0.28, Z05: 0.18, Z06: 0.15, Z07: 0.07, Z08: 0.04 } },
   oee: { a: 0.94, p: 0.95, q: 0.992, oee: 0.886 },
   history: { out: [], oee: [], energy: [] },
   listeners: {},
@@ -919,8 +978,9 @@ const SIM = {
         st.state = "down";
         st.downUntil = this.t + rand(6, 15);
         const texts = {
-          Z01: "堆垛机取货超时", Z02: "压力机换模未就绪", Z03: "焊枪电极磨损预警",
-          Z04: "烘房温度偏差", Z05: "工位物料配送延迟", Z06: "检测线视觉标定",
+          Z01: "电芯来料待检", Z02: "压铸机模温未就绪", Z03: "焊枪电极磨损预警",
+          Z04: "烘房温度偏差", Z05: "电池包气密测试异常", Z06: "总装物料配送延迟",
+          Z07: "超充测试通信中断", Z08: "公用动力波动",
         };
         this.pushAlarm(st, rng() > 0.7 ? 2 : 1, texts[st.zone] || "设备等待复位");
       }
@@ -955,7 +1015,7 @@ const SIM = {
 
     // energy + zone utilization
     this.energy.demand = 1.27 + 0.045 * Math.sin(this.simTime * 0.02) + 0.025 * Math.sin(this.simTime * 0.11) + (this.energy.baseJitter || 0);
-    const shares = { Z01: 0.09, Z02: 0.34, Z03: 0.28, Z04: 0.31, Z05: 0.17, Z06: 0.06, Z07: 0.04 };
+    const shares = { Z01: 0.07, Z02: 0.30, Z03: 0.22, Z04: 0.28, Z05: 0.18, Z06: 0.15, Z07: 0.07, Z08: 0.04 };
     for (const z of ZONES) {
       const zs = this.zones[z.id];
       if (!zs) continue;

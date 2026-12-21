@@ -1,10 +1,10 @@
 /* ============================================================
    60 · data — holographic data layer for DF-01 数字工厂
-   A. zone floor footprints (7) + corner survey ticks + code plates
-   B. projected DOM labels for 6 production zones + plant telemetry
+   A. zone floor footprints (8 incl. hidden support) + corner survey ticks + code plates
+   B. projected DOM labels for 7 production zones + plant telemetry
       + a focus label for the picked machine (addTickLate, 20 fps)
    C. energy distribution tree from AX.energyEntry along the north
-      wall, risers at each zone, 6 travelling pulses (+2 on trunk)
+   wall, risers at each zone, 7 travelling pulses (+2 on trunk)
    D. material flow — AGV loop dots + 2 final-assembly line pulses
    E. soft scan sweep across the hall + brighter floor leading edge
    F. dashed digital-twin envelope around the hall volume
@@ -18,7 +18,7 @@
 (function () {
   "use strict";
 
-  const PROD_ZONES = ["Z01", "Z02", "Z03", "Z04", "Z05", "Z06"];
+  const PROD_ZONES = ["Z01", "Z02", "Z03", "Z04", "Z05", "Z06", "Z07"];
 
   /* label / callout css — uses the shell palette vars, ~2.4 KB */
   const LABEL_CSS = @@BT@@
@@ -122,7 +122,7 @@
     const zoneSeg = {};
     for (const z of ZONES) {
       zoneQuads[z.id] = buildZoneQuads(z);
-      zoneBase[z.id] = z.id === "Z07" ? 0.5 : 1.0;
+      zoneBase[z.id] = z.id === "Z08" ? 0.5 : 1.0;
       const start = outlinePos.length;
       for (const r of zoneQuads[z.id]) pushQuad(outlinePos, outlineCol, r[0], r[1], r[2], r[3], FOOT_Y, zoneBase[z.id]);
       zoneSeg[z.id] = { start: start, end: outlinePos.length };
@@ -199,7 +199,8 @@
     const PLATE = {
       Z01: [-54.2, 29.8, 7.2, 1.8], Z02: [-18.4, -10.6, 7.2, 1.8],
       Z03: [-18.4, 10.6, 7.2, 1.8], Z04: [5.0, -6.6, 7.2, 1.8],
-      Z05: [21.6, 8.2, 7.2, 1.8], Z06: [66.0, 7.2, 5.6, 1.4],
+      Z05: [3.0, 30.2, 6.4, 1.6], Z06: [21.6, 8.2, 7.2, 1.8],
+      Z07: [66.0, 7.2, 5.6, 1.4],
     };
     const ATW = 2048, ATH = 256, CELLW = 512, CELLH = 128;
     const plateTex = canvasTexture(ATW, ATH, (ctx) => {
@@ -324,7 +325,7 @@
     }
     addLinePath(trunkPath);
     addLinePath(entryPath);
-    const TAPS = [-63, -30.5, -27.9, 2, 39.5, 68.2]; // Z02/Z03 risers nudged apart
+    const TAPS = [-63, -30.5, -27.9, 2, 6, 39.5, 68.2]; // Z02/Z03 and Z04/Z05 risers nudged apart
     for (let i = 0; i < PROD_ZONES.length; i++) {
       const z = zoneById(PROD_ZONES[i]);
       const tapX = TAPS[i];
@@ -377,8 +378,8 @@
     energyLines.frustumCulled = false;
     group.add(energyLines);
 
-    // travelling pulses: 6 branch pulses + 2 trunk pulses
-    const PULSE_N = 8;
+    // travelling pulses: 7 branch pulses + 2 trunk pulses
+    const PULSE_N = PROD_ZONES.length + 2;
     const pulseGeo = new T.BufferGeometry();
     const pulsePosArr = new Float32Array(PULSE_N * 3);
     pulseGeo.setAttribute("position", new T.BufferAttribute(pulsePosArr, 3));
@@ -391,10 +392,10 @@
     energyPulses.frustumCulled = false;
     group.add(energyPulses);
     const branchSpeed = branchPaths.map((p) => p.total / 5.2);
-    const pulseOffset = [0.3, 0.9, 1.6, 2.2, 2.9, 3.6];
+    const pulseOffset = [0.3, 0.9, 1.6, 2.2, 2.9, 3.6, 4.2];
 
     // energy inlet plate
-    const inletTex = makeSignTexture("能源入口 · GRID INLET", "1.29 MW · 3.2 m FEED", { w: 512, h: 128 });
+    const inletTex = makeSignTexture("能源入口 · GRID INLET", "1.31 MW · 3.2 m FEED", { w: 512, h: 128 });
     const inletMat = new T.MeshStandardMaterial({
       map: inletTex, emissiveMap: inletTex, emissive: 0xffffff, emissiveIntensity: 0.5,
       color: 0x141209, roughness: 0.6, metalness: 0.1,
@@ -868,7 +869,7 @@
       const ax = cx > 0 ? z.x0 : z.x1;
       lb.anchor = { x: ax + (cx > 0 ? 2.4 : -2.4), y: 9.8, z: z.z1 - 2.2 };
       if (id === "Z04") lb.anchor = { x: z.x1 - 2.4, y: 9.8, z: z.z1 - 2.2 };
-      if (id === "Z06") lb.anchor = { x: z.x0 - 0.8, y: 9.2, z: z.z0 + 0.6 };
+      if (id === "Z07") lb.anchor = { x: z.x0 - 0.8, y: 9.2, z: z.z0 + 0.6 };
       lb.centerAnchor = { x: (z.x0 + z.x1) / 2, y: 10.4, z: (z.z0 + z.z1) / 2 };
       lb.utilEl = lb.card.querySelector(".df-util b");
       lb.wipEl = lb.card.querySelector(".df-wip b");
@@ -1125,12 +1126,13 @@
         pulsePosArr[i * 3 + 2] = _sam.z;
       }
       {
+        const trunkBase = PROD_ZONES.length * 3;
         const s = (t * 24.0 + 4.0) % trunkPath.total;
         samplePath(trunkPath, s, _sam);
-        pulsePosArr[18] = _sam.x; pulsePosArr[19] = _sam.y; pulsePosArr[20] = _sam.z;
+        pulsePosArr[trunkBase] = _sam.x; pulsePosArr[trunkBase + 1] = _sam.y; pulsePosArr[trunkBase + 2] = _sam.z;
         const s2 = trunkPath.total - ((t * 24.0 + 42.0) % trunkPath.total);
         samplePath(trunkPath, s2, _sam);
-        pulsePosArr[21] = _sam.x; pulsePosArr[22] = _sam.y; pulsePosArr[23] = _sam.z;
+        pulsePosArr[trunkBase + 3] = _sam.x; pulsePosArr[trunkBase + 4] = _sam.y; pulsePosArr[trunkBase + 5] = _sam.z;
       }
       pulseGeo.attributes.position.needsUpdate = true;
 

@@ -19,7 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", default="digital-factory-3d.html")
-    ap.add_argument("--query", default="instant=1&lq=1")
+    # The legacy interaction suite drives the cutaway HUD; 2.0 opens on the
+    # complete factory by default. The new landing/mode checks live in
+    # qa-df/model2-check.mjs.
+    ap.add_argument("--query", default="instant=1&lq=1&shell=cutaway")
     ap.add_argument("--w", type=int, default=1280)
     ap.add_argument("--h", type=int, default=800)
     ap.add_argument("--json", default="")

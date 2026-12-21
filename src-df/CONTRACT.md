@@ -7,6 +7,33 @@ labels, energy + material flow pulses, AGV paths) that reads the simulation.
 **Deliverable (lead builds):** `digital-factory-3d.html` at workspace root.
 Works from `file://`, no network, no runtime build step. three.js r160 is inlined.
 
+> **Pre-upgrade 2.0 model-track addendum (historical).** In the earlier 2.0 the
+> plain entry opened the complete factory shell; the cutaway below was the
+> second inspection view (`S` / `?shell=cutaway`).
+> DF-01 2.0 added the complete building (five-bay sawtooth roof, a glass
+> ~24.2 m AS/RS tower, a three-storey operations centre and a gate/forecourt
+> campus), rebuilt press-line, robot and logistics primary forms,
+> close-inspection camera anchors, semantic models and distance-switched close
+> detail. This addendum replaces the old cutaway-first framing.
+> Deep links to zones, stations, tours or camera poses start cutaway unless
+> `shell=full` is explicit. See
+> [MODEL-2.0-legacy.md](MODEL-2.0-legacy.md). Where this 1.0 contract and that
+> addendum differ, the addendum wins.
+
+> **Current 2.0 (Model 3 revision).** Per the user's instruction the current
+> release is versioned 2.0 (the pre-upgrade release was also 2.0 and is kept
+> as a historical 2.0 record). DF-01 2.0 is a Model 3-class pure-electric factory:
+> 7 production zones (cell/material store, giga casting + stamping, BIW,
+> paint, structural battery + drive unit, final assembly, EOL + fast-charge +
+> dispatch) plus hidden support Z08. The current 2.0 entry opens the **cutaway
+> overview** of the new layout; the complete factory shell remains available
+> through `S` / the “完整” button / `?shell=full`. The label layer is opt-in
+> (`L` or `?labels=1`) and off by default. The pre-upgrade 2.0 full-shell page,
+> video and records are archived under `exports/` and
+> [MODEL-2.0-legacy.md](MODEL-2.0-legacy.md). See
+> [MODEL-2.0.md](MODEL-2.0.md). Where this contract and the current 2.0
+> revision differ, the revision wins.
+
 ## Concept & visual direction
 
 A **physical factory model under museum light** — warm concrete, steel, safety
@@ -19,9 +46,10 @@ cyberpunk scene. Palette in `PAL` / `MAT`; HUD CSS vars in `shell.html`.
 - Materials must be **PBR and consistent** (use `MAT` where possible). No pure
   saturated primaries, no flat untextured white, no purple. One amber signal
   accent (#f2a73b), green #9ed6b4 = run, amber = idle, red #ff5638 = fault.
-- Detail level: readable at 25–40 m camera distance; small greebles only where
-  the camera can get close. No low-poly toy look: chamfers, frames, cables,
-  labels, warning stripes, footings make the difference.
+- Detail level: readable at 25–40 m camera distance in overview; from 2.0 hero
+  equipment is also readable at 14–24 m close inspection. Small greebles only
+  where the camera can get close. No low-poly toy look: chamfers, frames,
+  cables, labels, warning stripes, footings make the difference.
 - Scale: metres. Human ≈ 1.75 m. Hall is 156 × 80 m, eaves 15.8 m. Everything
   must obey that — a car body is 4.6 × 1.8 × 1.5 m, a trailer 13.6 m, etc.
 
@@ -105,12 +133,15 @@ AX.inboundDriveway   // west truck apron strip {x0:-104,x1:-78,z0:-27,z1:27}
 AX.outboundDriveway  // east truck apron strip {x0:78,x1:104,z0:2,z1:38}
 ```
 
-**Cutaway orientation (fixed by lead):** the default camera is south-west and high.
+**Cutaway orientation (inspection view in 2.0):** the 1.0 cutaway camera is south-west and high.
 Keep **north wall (z = -40)** and **east wall (x = 78)** at full height (15.8 m) as the
 backdrop; the **south edge (z = 40)** is only a low parapet/slab edge (≤1.2 m); the
 **west wall (x = -78)** is cut down to ~7.5 m so the AS/RS hall is visible from above,
 with its three dock doors still in the wall. Interior must read from above and through
-the two open faces — never roof the hall (no roof deck; open trusses only).
+the two open faces — in this mode never roof the hall (no roof deck; open trusses only).
+**2.0 complete-shell mode may roof the hall**: the main hall gets a roof at the 15.8 m
+eave and the Z01 high-bay gets its own roof above the 22.2 m crane-mast clearance.
+Adding a 15.8 m roof across Z01 is not allowed — it would cut through the AS/RS cranes.
 
 ### Overhead transfer bridge
 
