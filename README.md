@@ -10,7 +10,7 @@
 
 > **升级前 2.0 视频/归档（原样保留，未被覆盖）**
 > 说明：以下为升级前通用 EV 工厂版本的 2.0 演示视频/页面；当前 2.0 已升级为 Model 3 纯电工厂（主文件、截图与 `MODEL-2.0.md`）。旧版 2.0 构建记录已从仓库移除，历史可在 Git 提交中查看。
-> - 视频：[`exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4)（1920×1080 / 60fps / 1:39，148 MB；sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`）
+> - 视频（本地保留，未入库）：`exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`（1920×1080 / 60fps / 1:39，148 MB；超过 GitHub 单文件限制，故仅保留在本地；sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`）
 > - 升级前 2.0 单文件页面：[`exports/DF-01-2.0-digital-factory.html`](exports/DF-01-2.0-digital-factory.html)
 > - 海报/巡游帧：[`DF-01-2.0-overview-cutaway-tour-poster.jpg`](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg)、[`DF-01-2.0-overview-cutaway-tour-tour.jpg`](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg)、[`.sha256`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.sha256)
 
@@ -98,8 +98,18 @@ node qa-df/model3-check.mjs --gpu=1 --screens=1
 
 > 数据为示意（DEMO TELEMETRY）；当前 2.0 保持离线与程序化约束。Model 3 为设计参考，非 Tesla 官方产品页。
 
+## 仓库结构
+
+- [`digital-factory-3d.html`](digital-factory-3d.html) — 单文件成品，双击离线打开
+- [`src-df/`](src-df/) — 可维护源码分片（构建输入）
+- [`docs/`](docs/) — 构建/QA 记录、制作契约、可复现提示词；见 [`docs/README.md`](docs/README.md)
+- [`exports/`](exports/) — 当前 2.0 截图 + 升级前 2.0 归档；见 [`exports/README.md`](exports/README.md)
+- [`qa-df/`](qa-df/) — 自动检查与录屏脚本（QA 报告/截图/临时构建为本地产物，不入库）
+- [`vendor/`](vendor/) — 内联 Three.js r160
+
 ## 文档
 
-- 当前 2.0 制作规格与 QA 记录：[`src-df/MODEL-2.0.md`](src-df/MODEL-2.0.md)
-- 制作契约（含 2.0 Model 3 说明）：[`src-df/CONTRACT.md`](src-df/CONTRACT.md)
-- 1.0 可复现提示词（含当前 2.0 注记）：[`PROMPT-数字工厂.md`](PROMPT-数字工厂.md)
+- 文档索引：[`docs/README.md`](docs/README.md)
+- 当前 2.0 制作规格与 QA 记录：[`docs/MODEL-2.0.md`](docs/MODEL-2.0.md)
+- 制作契约（含 2.0 Model 3 说明）：[`docs/CONTRACT.md`](docs/CONTRACT.md)
+- 1.0 可复现提示词（含当前 2.0 注记）：[`docs/PROMPT-数字工厂.md`](docs/PROMPT-数字工厂.md)

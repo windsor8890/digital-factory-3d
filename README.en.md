@@ -10,7 +10,7 @@ A single-file, offline 3D digital-factory twin: the product becomes a **Model 3-
 
 > **Pre-upgrade 2.0 video / archive (kept intact, never overwritten)**
 > Note: these are the earlier general-EV-factory 2.0 showcase video/page. The current 2.0 is the Model 3 revision (main file, screenshots and `MODEL-2.0.md`). The earlier 2.0 build record has been removed from the repo; its history remains in Git.
-> - Video: [`exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4) (1920×1080 / 60fps / 1:39, 148 MB; sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`)
+> - Video (kept locally, not in Git): `exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4` (1920×1080 / 60fps / 1:39, 148 MB; exceeds GitHub's per-file limit, so it stays local; sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`)
 > - Earlier 2.0 single-file page: [`exports/DF-01-2.0-digital-factory.html`](exports/DF-01-2.0-digital-factory.html)
 > - Poster / tour frames: [`DF-01-2.0-overview-cutaway-tour-poster.jpg`](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg), [`DF-01-2.0-overview-cutaway-tour-tour.jpg`](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg), [`.sha256`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.sha256)
 
@@ -148,8 +148,18 @@ The earlier-2.0 check remains as `qa-df/model2-check.mjs` and defaults to the ar
 
 > Telemetry is illustrative (DEMO TELEMETRY); the current 2.0 remains offline and procedural. The Model 3 reference is a design study, not an official Tesla product page.
 
+## Repository layout
+
+- [`digital-factory-3d.html`](digital-factory-3d.html) — single-file build (open offline)
+- [`src-df/`](src-df/) — maintainable source fragments (build inputs)
+- [`docs/`](docs/) — build/QA record, authoring contract, reproducible prompt; see [`docs/README.md`](docs/README.md)
+- [`exports/`](exports/) — current 2.0 screenshots + pre-upgrade 2.0 archive; see [`exports/README.md`](exports/README.md)
+- [`qa-df/`](qa-df/) — automated checks and video-capture scripts (QA reports, screenshots and temporary builds are local-only)
+- [`vendor/`](vendor/) — inlined Three.js r160
+
 ## Docs
 
-- Current 2.0 build spec & QA record: [`src-df/MODEL-2.0.md`](src-df/MODEL-2.0.md)
-- Contract (with current 2.0 notes): [`src-df/CONTRACT.md`](src-df/CONTRACT.md)
-- 1.0 prompt (with current 2.0 note): [`PROMPT-数字工厂.md`](PROMPT-数字工厂.md)
+- Docs index: [`docs/README.md`](docs/README.md)
+- Current 2.0 build spec & QA record: [`docs/MODEL-2.0.md`](docs/MODEL-2.0.md)
+- Contract (with current 2.0 notes): [`docs/CONTRACT.md`](docs/CONTRACT.md)
+- 1.0 prompt (with current 2.0 note): [`docs/PROMPT-数字工厂.md`](docs/PROMPT-数字工厂.md)
