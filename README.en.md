@@ -9,11 +9,10 @@ A single-file, offline 3D digital-factory twin: the product becomes a **Model 3-
 > **Current 2.0 screenshots (1080p, exported with this pass)**: [overview](exports/DF-01-2.0-overview.png) · [giga casting](exports/DF-01-2.0-giga-casting.png) · [battery & drive](exports/DF-01-2.0-battery-drive.png) · [final assembly](exports/DF-01-2.0-assembly.png) · [EOL & charging](exports/DF-01-2.0-eol-charging.png) · [Model 3 close-up](exports/DF-01-2.0-model3-closeup.png) · [front](exports/DF-01-2.0-model3-front.png) · [rear](exports/DF-01-2.0-model3-rear.png) · [side](exports/DF-01-2.0-model3-side.png) · [front/rear refinement before-after](exports/DF-01-2.0-model3-refine-before-after.png) · [CHG cars before-after](exports/DF-01-2.0-chg-refine-before-after.png) · [complete shell](exports/DF-01-2.0-full-shell.png)
 
 > **Pre-upgrade 2.0 video / archive (kept intact, never overwritten)**
-> Note: these are the earlier general-EV-factory 2.0 showcase video/page. The current 2.0 is the Model 3 revision (main file, screenshots and `MODEL-2.0.md`).
+> Note: these are the earlier general-EV-factory 2.0 showcase video/page. The current 2.0 is the Model 3 revision (main file, screenshots and `MODEL-2.0.md`). The earlier 2.0 build record has been removed from the repo; its history remains in Git.
 > - Video: [`exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4) (1920×1080 / 60fps / 1:39, 148 MB; sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`)
 > - Earlier 2.0 single-file page: [`exports/DF-01-2.0-digital-factory.html`](exports/DF-01-2.0-digital-factory.html)
 > - Poster / tour frames: [`DF-01-2.0-overview-cutaway-tour-poster.jpg`](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg), [`DF-01-2.0-overview-cutaway-tour-tour.jpg`](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg), [`.sha256`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.sha256)
-> - Earlier 2.0 build record: [`src-df/MODEL-2.0-legacy.md`](src-df/MODEL-2.0-legacy.md)
 
 ## What changed in the current 2.0 (Model 3 revision)
 
@@ -153,5 +152,4 @@ The earlier-2.0 check remains as `qa-df/model2-check.mjs` and defaults to the ar
 
 - Current 2.0 build spec & QA record: [`src-df/MODEL-2.0.md`](src-df/MODEL-2.0.md)
 - Contract (with current 2.0 notes): [`src-df/CONTRACT.md`](src-df/CONTRACT.md)
-- Earlier 2.0 history: [`src-df/MODEL-2.0-legacy.md`](src-df/MODEL-2.0-legacy.md)
 - 1.0 prompt (with current 2.0 note): [`PROMPT-数字工厂.md`](PROMPT-数字工厂.md)

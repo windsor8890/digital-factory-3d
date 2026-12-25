@@ -9,11 +9,10 @@
 > **当前 2.0 截图（1080p，本次导出）**：[总览](exports/DF-01-2.0-overview.png) · [一体化压铸](exports/DF-01-2.0-giga-casting.png) · [电池与电驱](exports/DF-01-2.0-battery-drive.png) · [总装线](exports/DF-01-2.0-assembly.png) · [检测超充发运](exports/DF-01-2.0-eol-charging.png) · [Model 3 近景](exports/DF-01-2.0-model3-closeup.png) · [车头](exports/DF-01-2.0-model3-front.png) · [车尾](exports/DF-01-2.0-model3-rear.png) · [侧面](exports/DF-01-2.0-model3-side.png) · [前后细化对比](exports/DF-01-2.0-model3-refine-before-after.png) · [CHG 充电车对比](exports/DF-01-2.0-chg-refine-before-after.png) · [完整厂区](exports/DF-01-2.0-full-shell.png)
 
 > **升级前 2.0 视频/归档（原样保留，未被覆盖）**
-> 说明：以下为升级前通用 EV 工厂版本的 2.0 演示视频/页面；当前 2.0 已升级为 Model 3 纯电工厂（主文件、截图与 `MODEL-2.0.md`）。
+> 说明：以下为升级前通用 EV 工厂版本的 2.0 演示视频/页面；当前 2.0 已升级为 Model 3 纯电工厂（主文件、截图与 `MODEL-2.0.md`）。旧版 2.0 构建记录已从仓库移除，历史可在 Git 提交中查看。
 > - 视频：[`exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4)（1920×1080 / 60fps / 1:39，148 MB；sha256 `be2b10e00c6cc87c8c4b8a7c0bdb275e3c67852f399b49987ff3d377cbb14426`）
 > - 升级前 2.0 单文件页面：[`exports/DF-01-2.0-digital-factory.html`](exports/DF-01-2.0-digital-factory.html)
 > - 海报/巡游帧：[`DF-01-2.0-overview-cutaway-tour-poster.jpg`](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg)、[`DF-01-2.0-overview-cutaway-tour-tour.jpg`](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg)、[`.sha256`](exports/DF-01-2.0-overview-cutaway-tour-1080p60.sha256)
-> - 升级前 2.0 构建记录：[`src-df/MODEL-2.0-legacy.md`](src-df/MODEL-2.0-legacy.md)
 
 ## 当前 2.0 升级内容（Model 3 纯电工厂）
 
@@ -103,5 +102,4 @@ node qa-df/model3-check.mjs --gpu=1 --screens=1
 
 - 当前 2.0 制作规格与 QA 记录：[`src-df/MODEL-2.0.md`](src-df/MODEL-2.0.md)
 - 制作契约（含 2.0 Model 3 说明）：[`src-df/CONTRACT.md`](src-df/CONTRACT.md)
-- 升级前 2.0 历史记录：[`src-df/MODEL-2.0-legacy.md`](src-df/MODEL-2.0-legacy.md)
 - 1.0 可复现提示词（含当前 2.0 注记）：[`PROMPT-数字工厂.md`](PROMPT-数字工厂.md)

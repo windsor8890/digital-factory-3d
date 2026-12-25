@@ -18,9 +18,9 @@ Works from `file://`, no network, no runtime build step. three.js r160 is inline
 > close-inspection camera anchors, semantic models and distance-switched close
 > detail. This addendum replaces the old cutaway-first framing.
 > Deep links to zones, stations, tours or camera poses start cutaway unless
-> `shell=full` is explicit. See
-> [MODEL-2.0-legacy.md](MODEL-2.0-legacy.md). Where this 1.0 contract and that
-> addendum differ, the addendum wins.
+> `shell=full` is explicit. Where this 1.0 contract and that addendum differ,
+> the addendum wins; the pre-upgrade 2.0 build record has been removed from the
+> repository and remains in Git history.
 
 > **Current 2.0 (Model 3 revision).** Per the user's instruction the current
 > release is versioned 2.0 (the pre-upgrade release was also 2.0 and is kept
@@ -30,11 +30,10 @@ Works from `file://`, no network, no runtime build step. three.js r160 is inline
 > dispatch) plus hidden support Z08. The current 2.0 entry opens the **cutaway
 > overview** of the new layout; the complete factory shell remains available
 > through `S` / the “完整” button / `?shell=full`. The label layer is opt-in
-> (`L` or `?labels=1`) and off by default. The pre-upgrade 2.0 full-shell page,
-> video and records are archived under `exports/` and
-> [MODEL-2.0-legacy.md](MODEL-2.0-legacy.md). See
-> [MODEL-2.0.md](MODEL-2.0.md). Where this contract and the current 2.0
-> revision differ, the revision wins.
+> (`L` or `?labels=1`) and off by default. The pre-upgrade 2.0 full-shell page
+> and video are archived under `exports/`; its build record remains in Git
+> history. See [MODEL-2.0.md](MODEL-2.0.md). Where this contract and the current
+> 2.0 revision differ, the revision wins.
 
 ## Concept & visual direction
 
