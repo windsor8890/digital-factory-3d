@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /* ============================================================
-   qa-df/model3-check.mjs — dependency-free model 2.0 browser check
+   qa-df/ev-sedan-check.mjs — dependency-free model 2.0 browser check
    ------------------------------------------------------------
    Uses Chrome's DevTools protocol directly (Node 22+).
    It does not install or import npm packages.
 
    Usage:
-     node qa-df/model3-check.mjs
-     node qa-df/model3-check.mjs --file=digital-factory-3d.html --screens=1
-     node qa-df/model3-check.mjs --gpu=1        # hardware ANGLE (faster on Mac)
-     CHROME_PATH="/path/to/chrome" node qa-df/model3-check.mjs
+     node qa-df/ev-sedan-check.mjs
+     node qa-df/ev-sedan-check.mjs --file=digital-factory-3d.html --screens=1
+     node qa-df/ev-sedan-check.mjs --gpu=1        # hardware ANGLE (faster on Mac)
+     CHROME_PATH="/path/to/chrome" node qa-df/ev-sedan-check.mjs
 
-   Writes qa-df/model3-report.json and PNGs into qa-df/ (gitignored).
-   Checks: 2.0 default cutaway landing (labels off, 7 zones), Model 3
+   Writes qa-df/ev-sedan-report.json and PNGs into qa-df/ (gitignored).
+   Checks: 2.0 default cutaway landing (labels off, 7 zones), EV sedan
    station/zone layout, progressive car stages, shell mode switching,
    full-factory URL, labels opt-in, focus anchors, close-detail hiding,
    ?station= deep link, offline requests and runtime errors.
@@ -55,7 +55,7 @@ function chromePath() {
 async function launchChrome() {
   const exe = chromePath();
   if (!exe) throw new Error("Chrome not found. Set CHROME_PATH.");
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "df-model3-qa-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "df-ev-sedan-qa-"));
   const stderr = [];
   const child = spawn(exe, [
     "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
@@ -238,20 +238,20 @@ async function main() {
     check("all 16 line cars use progressive stages", state.carStages && state.carStages.count === 16 && state.carStages.distinct >= 8,
       JSON.stringify(state.carStages));
     check("all line cars keep 2 meshes each", state.carMeshBad === 0, "bad=" + state.carMeshBad);
-    check("Model 3 assembly stages are the EV flow", stageNames.length === 14 && missingStages.length === 0,
+    check("EV sedan assembly stages are the EV flow", stageNames.length === 14 && missingStages.length === 0,
       JSON.stringify({ count: stageNames.length, missing: missingStages, names: stageNames }));
     check("shell API available", state.shellKeys.length >= 7 && state.shellMode === "cutaway" && state.apiMode === "cutaway", JSON.stringify(state.shellKeys));
     check("seven-zone HUD is wired", state.zoneRail.length === 7 && state.zoneCodes.join(",") === "01,02,03,04,05,06,07" &&
       state.energyBars === 7 && state.dockViews.length === 8 && state.railHead.includes("07"),
       JSON.stringify({ zones: state.zoneRail, codes: state.zoneCodes, bars: state.energyBars, dock: state.dockViews, head: state.railHead }));
     check("zone names expose the 2.0 process", ["电芯与材料立库", "一体化压铸与冲压", "电池与电驱", "检测超充发运"].every((n) => state.zoneRail.includes(n)), JSON.stringify(state.zoneRail));
-    check("2.0 / Model 3 brand is present", /2\.0/.test(state.title || "") && /MODEL 2\.0/.test(state.brand || ""),
+    check("2.0 / EV SEDAN brand is present", /2\.0/.test(state.title || "") && /DF-01 2\.0/.test(state.brand || "") && /纯电轿车/.test(state.brand || ""),
       JSON.stringify({ title: state.title, brand: state.brand }));
     check("cutaway overview has labels off and data on", state.labelsBtnOn === false && state.dataBtnOn === true && state.labelsShown === 0,
       JSON.stringify({ labelsOff: !state.labelsBtnOn, dataOn: state.dataBtnOn, labelsShown: state.labelsShown }));
     if (SCREENS) {
-      await screenshot(conn, "model3-overview.png");
-      report.screenshots.push("model3-overview.png");
+      await screenshot(conn, "ev-sedan-overview.png");
+      report.screenshots.push("ev-sedan-overview.png");
     }
 
     // Toggle the shell in-place as a user would, without needing a reload.
@@ -273,8 +273,8 @@ async function main() {
     check("full-shell button opens complete factory", full.mode === "full" && full.apiMode === "full" && /剖切/.test(full.label) && full.pressed === "true" && full.groupVisible === true, JSON.stringify(full));
     check("full shell hides labels and zone rail", full.labels === "none" && full.zoneRail === "none" && full.dataBtn === "none" && full.labelsBtn === "none", JSON.stringify(full));
     if (SCREENS) {
-      await screenshot(conn, "model3-full-shell.png");
-      report.screenshots.push("model3-full-shell.png");
+      await screenshot(conn, "ev-sedan-full-shell.png");
+      report.screenshots.push("ev-sedan-full-shell.png");
     }
     await conn.evaluate("document.getElementById('btnShell').click()");
     await sleep(550);
@@ -348,8 +348,8 @@ async function main() {
       /完整/.test(landing.shellLabel) && landing.shellPressed === "false" && /总览/.test(landing.view),
       JSON.stringify(landing));
     if (SCREENS) {
-      await screenshot(conn, "model3-landing.png");
-      report.screenshots.push("model3-landing.png");
+      await screenshot(conn, "ev-sedan-landing.png");
+      report.screenshots.push("ev-sedan-landing.png");
     }
 
     // Label layer remains available on demand.
@@ -364,11 +364,11 @@ async function main() {
     report.labelsOptIn = labelsState;
     check("labels opt-in enables the label layer", labelsState.shell === "cutaway" && labelsState.labelsBtnOn === true && labelsState.labelsShown > 0, JSON.stringify(labelsState));
     if (SCREENS) {
-      await screenshot(conn, "model3-labels.png");
-      report.screenshots.push("model3-labels.png");
+      await screenshot(conn, "ev-sedan-labels.png");
+      report.screenshots.push("ev-sedan-labels.png");
     }
 
-    // Close focus: station inspection shows new Model 3 assembly area.
+    // Close focus: station inspection shows the EV sedan assembly area.
     const closeReady = await openPage(conn, base + "?instant=1&still=1&lq=1&nolabels=1&hideui=1&nocard=1&view=Z06");
     await sleep(1400);
     check("Z06 assembly view boots", closeReady);
@@ -387,8 +387,8 @@ async function main() {
     if (SCREENS) {
       await sleep(900);
       await conn.evaluate("document.getElementById('inspector').style.display='none'");
-      await screenshot(conn, "model3-assembly.png");
-      report.screenshots.push("model3-assembly.png");
+      await screenshot(conn, "ev-sedan-assembly.png");
+      report.screenshots.push("ev-sedan-assembly.png");
     }
 
     // Station deep link + clean close-up entry.
@@ -408,8 +408,8 @@ async function main() {
       JSON.stringify(stationState));
     if (SCREENS) {
       await conn.evaluate("document.getElementById('inspector').style.display='none'");
-      await screenshot(conn, "model3-close-as01.png");
-      report.screenshots.push("model3-close-as01.png");
+      await screenshot(conn, "ev-sedan-close-as01.png");
+      report.screenshots.push("ev-sedan-close-as01.png");
     }
 
     const badRequests = conn.events
@@ -438,7 +438,7 @@ async function main() {
     try { chrome.child.kill("SIGKILL"); } catch (_) {}
     try { fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (_) {}
   }
-  fs.writeFileSync(path.join(OUT, "model3-report.json"), JSON.stringify(report, null, 2));
+  fs.writeFileSync(path.join(OUT, "ev-sedan-report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   if (report.issues.length) process.exitCode = 1;
 }

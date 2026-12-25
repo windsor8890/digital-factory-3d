@@ -1,8 +1,8 @@
 /* ============================================================
-   40 · process — MODEL 2.0 / DF-01 2.0
+   40 · process — DF-01 2.0 / DF-01 2.0
    Z02 一体化压铸与冲压 GIGA CASTING & STAMPING
    Z03 压铸车身焊装 BODY-IN-WHITE
-   Z04 MODEL 3 涂装车间 PAINT SHOP · overhead body conveyor
+   Z04 · EV SEDAN PAINT SHOP · overhead body conveyor
    stations: GP-01/GP-02 giga casting cells · ST-01 compact stamping line
              XF-01 casting transfer/trim · WB-01..04 weld cell groups
              PT-01 paint booth · OV-01 oven
@@ -104,7 +104,7 @@
   }
 
   /* ============================================================
-     MODEL 2.0 · vertex-coloured close-detail helpers
+     DF-01 2.0 · vertex-coloured close-detail helpers
      ------------------------------------------------------------
      Hero close-up additions are authored as coloured primitive
      batches and merged by material inside each KIT2 closeGroup.
@@ -337,14 +337,14 @@
     const defs = [
       ["giga", 0, 0, 1024, 256, "一体化压铸与冲压", "GIGA CASTING & STAMPING · Z02 2.0", 1],
       ["body", 1024, 0, 1024, 256, "焊装车间 · BODY SHOP", "GIGA CASTING + STAMPING BIW · Z03 2.0", 1],
-      ["paint", 0, 256, 1024, 256, "涂装车间 · PAINT SHOP", "MODEL 3 PAINT · Z04 · BOOTH / OVEN / AHU 2.0", 1],
-      ["conv", 1024, 256, 1024, 256, "车身输送 · CONVEYOR", "→ FINAL ASSEMBLY · Z06 · MODEL 3", 1],
+      ["paint", 0, 256, 1024, 256, "涂装车间 · PAINT SHOP", "EV SEDAN PAINT · Z04 · BOOTH / OVEN / AHU 2.0", 1],
+      ["conv", 1024, 256, 1024, 256, "车身输送 · CONVEYOR", "→ FINAL ASSEMBLY · Z06 · EV SEDAN", 1],
     ];
     const tags = [
       "GP-01|后地板压铸机", "GP-02|前端压铸机", "ST-01|紧凑冲压线", "XF-01|搬运/去毛刺",
       "WB-01|压铸 BIW 焊装", "WB-02|压铸 BIW 焊装", "WB-03|压铸 BIW 焊装", "WB-04|压铸 BIW 焊装",
       "WB-05|压铸 BIW 焊装", "WB-06|压铸 BIW 焊装", "WB-07|压铸 BIW 焊装", "WB-08|压铸 BIW 焊装",
-      "PT-01|Model 3 涂装", "OV-01|Model 3 烘干", "Z03|压铸车身焊装",
+      "PT-01|EV 涂装", "OV-01|EV 烘干", "Z03|压铸车身焊装",
       "REAR|后地板压铸", "FRONT|前端压铸", "STAMP|冲压覆盖件",
     ];
     for (let i = 0; i < tags.length; i++) {
@@ -584,7 +584,7 @@
   }
 
   /* ============================================================
-     Z02 · GIGA CASTING & STAMPING — MODEL 2.0
+     Z02 · GIGA CASTING & STAMPING — DF-01 2.0
      Two giga casting cells (rear underbody / front structure),
      one compact three-press stamping line and the XF-01 casting
      transfer + trim corridor. Replaces the 2.0 four-press line.
@@ -1261,7 +1261,7 @@
 
 
   /* ============================================================
-     Z03 · BODY-IN-WHITE (MODEL 3) — 8 six-axis robot weld cells,
+     Z03 · BODY-IN-WHITE (EV SEDAN) — 8 six-axis robot weld cells,
      2 conveyors. The rounded 2.0 robots are retained and re-themed for
      gigacasting + stamping BIW assembly.
      ============================================================ */
@@ -1302,7 +1302,7 @@
   }
 
   function robotLinks() {
-    /* MODEL 2.0 hero weld robot: rounded/tapered orange castings around
+    /* DF-01 2.0 hero weld robot: rounded/tapered orange castings around
        dark servo/gearbox joints, compact wrist, dress-pack hoses and a
        servo spot gun. Still four shared instanced link groups. */
     const OR = C2.orange, OD = C2.orangeDeep, DK = C2.steelDark;
@@ -1475,7 +1475,7 @@
     floorLine(cx - hw, cz - hd, cx + hw, cz - hd, 0.1, MAT.yellow);
     floorLine(cx + hw, cz - hd, cx + hw, cz + hd, 0.1, MAT.yellow);
     signBoard("tag_WB-0" + (ci + 1), 0.6, 0.3, cx, 2.28, cz + hd + 0.07, 0);
-    // 2.0 Model 3 BIW callouts: casting type + stamped closures, on the viewing fence
+    // 2.0 EV sedan BIW callouts: casting type + stamped closures, on the viewing fence
     const row = ci >> 2;
     const viewZ = row === 0 ? cz - hd - 0.07 : cz + hd + 0.07;
     const viewRot = row === 0 ? PI : 0;
@@ -1674,8 +1674,8 @@
   }
 
   /* ============================================================
-     Z04 · MODEL 3 PAINT SHOP — 2.0 booth + robots + oven + AHUs,
-     re-themed for the Model 3 paint palette and 3.0 process flow.
+     Z04 · EV SEDAN PAINT SHOP — 2.0 booth + robots + oven + AHUs,
+     re-themed for the EV sedan paint palette and 2.0 process flow.
      ============================================================ */
   const BOOTH = { x0: -9, x1: 6, z0: -31, z1: -8, h: 8 };
   const OVEN = { x0: 6, x1: 13, z0: -29, z1: -10, h: 6 };
@@ -1883,7 +1883,7 @@
     for (let k = 0; k < 6; k++) b(3.9, 0.05, 0.12, -1.5, 8.32, -26.6 + k * 0.42, MAT.machineDark, { cast: false });
     // ---- interior: conveyor, bodies, paint robots, cabinets
     buildPaintConveyor();
-    /* MODEL 2.0 paint robot: rounded tapered castings, servo/gearbox
+    /* DF-01 2.0 paint robot: rounded tapered castings, servo/gearbox
        drums, compact wrist and a flared bell-cup atomizer. Vertex colours
        keep the per-robot white / red / blue instance tint. */
     const armList = [];
@@ -1990,15 +1990,15 @@
     signBoard("tag_OV-01", 0.6, 0.3, 9.6, 4.3, -9.88, 0);
     // ---- station beacons + pick proxies
     beaconPost(-7.7, 8.0, -9.3, 0.28);
-    PT_ST = regStation("PT-01", "Z04", "Model 3 涂装室 · PAINT BOOTH", "booth", -7.7, 8.42, -9.3, 58);
+    PT_ST = regStation("PT-01", "Z04", "纯电轿车涂装室 · PAINT BOOTH", "booth", -7.7, 8.42, -9.3, 58);
     beaconPost(12.4, 6.0, -11.2, 0.22);
-    OV_ST = regStation("OV-01", "Z04", "Model 3 烘干炉 · PAINT OVEN", "oven", 12.4, 6.36, -11.2, 58);
+    OV_ST = regStation("OV-01", "Z04", "纯电轿车烘干炉 · PAINT OVEN", "oven", 12.4, 6.36, -11.2, 58);
     addPickProxy(ROOT, {
-      kind: "machine", id: "PT-01", title: "Model 3 涂装室 · PAINT BOOTH", zone: "Z04",
+      kind: "machine", id: "PT-01", title: "纯电轿车涂装室 · PAINT BOOTH", zone: "Z04",
       anchor: { x: -1.5, y: 5.4, z: -19.5 },
     }, 15.4, 8.2, 23.4, -1.5, 4.1, -19.5);
     addPickProxy(ROOT, {
-      kind: "machine", id: "OV-01", title: "Model 3 烘干炉 · PAINT OVEN", zone: "Z04",
+      kind: "machine", id: "OV-01", title: "纯电轿车烘干炉 · PAINT OVEN", zone: "Z04",
       anchor: { x: 9.5, y: 4.2, z: -19.5 },
     }, 7.4, 6.2, 19.4, 9.5, 3.1, -19.5);
   }
@@ -2056,7 +2056,7 @@
     b(0.16, 0.2, 8.2, 6.02, 4.98, -16, M_OVEN_GLOW, { cast: false });
     b(0.16, 0.2, 8.2, 6.02, 0.36, -16, M_OVEN_GLOW, { cast: false });
     for (const zz of [-20.0, -12.0]) b(0.16, 4.7, 0.2, 6.02, 2.65, zz, M_OVEN_GLOW, { cast: false });
-    /* MODEL 2.0: leave the west mouth open to reveal the modelled oven
+    /* DF-01 2.0: leave the west mouth open to reveal the modelled oven
        interior. The opaque heated backdrop that used to seal the mouth
        is moved to the rear of the tunnel so the glow remains at distance. */
     pl(7.2, 4.2, 12.58, 2.6, -16, M_OVEN_GLOW, { rotY: -PI2 });
@@ -2247,7 +2247,7 @@
   }
 
   /* ============================================================
-     MODEL 2.0 · Z02 close detail — GIGA CASTING & STAMPING
+     DF-01 2.0 · Z02 close detail — GIGA CASTING & STAMPING
      ------------------------------------------------------------
      Close groups remain merged in KIT2.closeGroup containers built
      after mergeStatic(ST). They add clamping-line hardware, service
@@ -2643,7 +2643,7 @@
   }
 
   /* ============================================================
-     MODEL 2.0 · Z03 close detail (2.0 robots retained)
+     DF-01 2.0 · Z03 close detail (2.0 robots retained)
      ------------------------------------------------------------
      All eight weld cells are upgraded through one deterministic
      cell builder. Each cell receives a bolted robot island, fixture
@@ -2875,7 +2875,7 @@
     dBox(g, th, th, d, x + w / 2, y, z, hex, "metal");
   }
 
-  /* MODEL 2.0 · Z04 paint-booth close detail. */
+  /* DF-01 2.0 · Z04 paint-booth close detail. */
   function paintBoothClose(g) {
     const bx0 = BOOTH.x0, bx1 = BOOTH.x1, bz0 = BOOTH.z0, bz1 = BOOTH.z1;
     const Z = "matte", M = "metal";
@@ -3075,7 +3075,7 @@
     }
   }
 
-  /* MODEL 2.0 · Z04 oven close detail. The old opaque glow plane at
+  /* DF-01 2.0 · Z04 oven close detail. The old opaque glow plane at
      the west mouth has been moved to the back of the tunnel, so this
      group contains a real interior liner, heater banks, recirculation
      ducts, conveyor, fire protection and process probes. */
@@ -3256,7 +3256,7 @@
   }
 
   /* ============================================================
-     MODEL 2.0 · registration + final assembly of close groups
+     DF-01 2.0 · registration + final assembly of close groups
      ------------------------------------------------------------
      Built strictly after mergeStatic(ST). Every hero addition lives
      in a KIT2.closeGroup so overview remains the v1 silhouette and
@@ -3290,7 +3290,7 @@
           services: "top hydraulic/lube skid, cooling-water package, gauges, stack flanges and service deck with railings",
           safety: "mesh cell guarding, full-width front light curtain, scanners, interlocks and cell E-stop pedestal",
         },
-        tags: tags2.concat(["Z02", "giga", "casting", "model3"]),
+        tags: tags2.concat(["Z02", "giga", "casting", "ev-sedan"]),
         anchors: {
           focus: {
             tx: cx, ty: 5.0, tz: -24.9,
@@ -3320,7 +3320,7 @@
           safety: "mesh west/rear guarding, low east operator fence, interlocked guards and line E-stop/reset post",
           signage: "compact stamping line gantry sign, beacon mast and STAMPING floor art",
         },
-        tags: tags2.concat(["Z02", "stamping", "model3"]),
+        tags: tags2.concat(["Z02", "stamping", "ev-sedan"]),
         anchors: {
           focus: { tx: ST_X, ty: 3.3, tz: -20.4, azim: 0.36, elev: 0.25, dist: 22.5, fov: 40 },
         },
@@ -3348,7 +3348,7 @@
           safety: "trim-area light curtain, hazard band, interlocks and guarded robot cells",
           signage: "wide GIGA CASTING sign frame, XF-01 placard and beacon mast",
         },
-        tags: tags2.concat(["Z02", "transfer", "trim", "model3"]),
+        tags: tags2.concat(["Z02", "transfer", "trim", "ev-sedan"]),
         anchors: {
           focus: { tx: -35.5, ty: 5.5, tz: -14.4, azim: 0.28, elev: 0.27, dist: 22.5, fov: 38 },
         },
@@ -3359,7 +3359,7 @@
     for (let k = 0; k < 4; k++) {
       const id = "WB-0" + (k + 1);
       const g = K.closeGroup(ROOT, "process-Z03-close-" + id, {
-        maxDist: 58, tags: tags2.concat(["Z03", "weld", "giga", "model3"]),
+        maxDist: 58, tags: tags2.concat(["Z03", "weld", "giga", "ev-sedan"]),
       });
       const pair = k % 2;
       const row = k < 2 ? 0 : 1;
@@ -3372,10 +3372,10 @@
       const tz = WELD_ROWS[row];
       const fromNorth = row === 0;
       models.push({
-        id: id, zone: "Z03", title: "Model 3 压铸车身焊装单元 0" + (k + 1) + " · close model",
+        id: id, zone: "Z03", title: "纯电轿车压铸车身焊装单元 0" + (k + 1) + " · close model",
         kind: "robot", stationIds: [id], group: g,
         parts: {
-          cells: "two complete Model 3 BIW weld cells in this station group",
+          cells: "two complete EV sedan BIW weld cells in this station group",
           robots: "two 2.0-generation rounded six-axis robots with servo/gearbox joints, compact wrists, dress-pack hoses and C-frame servo spot guns",
           castings: "instanced rear underbody + front structure gigacastings carried on every BIW shell, with casting locator pads in each cell",
           fixtures: "gigacasting locator pads, stamped-panel clamps, fixture risers, locator pins, pneumatic clamps, air manifold and signal cabling",
@@ -3384,7 +3384,7 @@
           tooling: "spare spot-gun rack, tips, wire spool stand, tip-dresser consumables",
           safety: "fence interlocks, electrical service box, E-stop, entry mat and light-curtain hardware",
         },
-        tags: tags2.concat(["Z03", "weld", "giga", "model3"]),
+        tags: tags2.concat(["Z03", "weld", "giga", "ev-sedan"]),
         anchors: {
           focus: {
             tx: tx, ty: 2.3, tz: tz,
@@ -3398,14 +3398,14 @@
     // ---- Z04: paint booth + two roof AHUs ----
     {
       const g = K.closeGroup(ROOT, "process-Z04-close-PT-01", {
-        maxDist: 50, tags: tags2.concat(["Z04", "paint", "model3"]),
+        maxDist: 50, tags: tags2.concat(["Z04", "paint", "ev-sedan"]),
       });
       paintBoothClose(g);
       ahuClose(g, 0.2, 8.0, -21.0, 3.6, 1.7, 2.3, 0, 0);
       ahuClose(g, -4.8, 8.0, -11.8, 2.4, 1.4, 1.8, 1, 1);
       mergeStatic(g);
       models.push({
-        id: "PT-01", zone: "Z04", title: "Model 3 涂装室 · close model",
+        id: "PT-01", zone: "Z04", title: "纯电轿车涂装室 · close model",
         kind: "booth", stationIds: ["PT-01"], group: g,
         parts: {
           envelope: "booth envelope, glass-wall hardware, roof gutter/downpipes",
@@ -3413,11 +3413,11 @@
           lighting: "existing light grid plus inspection light rails above all four robots",
           conveyor: "serpentine conveyor with drive/tension station, sensors, guards and drip channel",
           robots: "four 2.0-generation rounded/tapered pedestal paint robots with servo joints, compact wrists, bell-cup atomizers and routed paint/air hoses",
-          paint: "Model 3 palette process: pearl white, deep blue, cold silver, dark red and graphite black with sealer/clearcoat lines",
+          paint: "EV sedan palette process: pearl white, deep blue, cold silver, dark red and graphite black with sealer/clearcoat lines",
           airlocks: "south personnel airlock vestibule and west strip-curtain material airlock",
           services: "paint/solvent lines, fire-sprinkler loop, solvent cabinets and floor drainage",
         },
-        tags: tags2.concat(["Z04", "paint", "model3"]),
+        tags: tags2.concat(["Z04", "paint", "ev-sedan"]),
         anchors: {
           focus: { tx: -1.5, ty: 3.0, tz: -19.0, azim: 0.25, elev: 0.12, dist: 21.5, fov: 38 },
           airlock: { tx: -7.6, ty: 1.25, tz: -7.1, azim: 0.1, elev: 0.18, dist: 16, fov: 38 },
@@ -3428,22 +3428,22 @@
     // ---- Z04: oven + roof AHU 2 ----
     {
       const g = K.closeGroup(ROOT, "process-Z04-close-OV-01", {
-        maxDist: 50, tags: tags2.concat(["Z04", "oven", "model3"]),
+        maxDist: 50, tags: tags2.concat(["Z04", "oven", "ev-sedan"]),
       });
       ovenClose(g);
       ahuClose(g, 9.4, 6.0, -13.6, 2.8, 1.6, 1.9, 2, 2);
       mergeStatic(g);
       models.push({
-        id: "OV-01", zone: "Z04", title: "Model 3 烘干炉 · close model",
+        id: "OV-01", zone: "Z04", title: "纯电轿车烘干炉 · close model",
         kind: "oven", stationIds: ["OV-01"], group: g,
         parts: {
           shell: "tunnel shell, mouth/exit frames, lift-door guides, base bands",
           interior: "insulation liner, radiant heater banks, recirculation ducts/blowers and roller conveyor",
-          process: "Model 3 paint bake cycle, fire loop, probes, instrument stations and duct dampers",
+          process: "EV sedan paint bake cycle, fire loop, probes, instrument stations and duct dampers",
           services: "gas train, combustion-air lines, control cabinets, exhaust duct and stack",
           ahu: "roof AHU 2 with fan guards, filter bank, control box and duct collars",
         },
-        tags: tags2.concat(["Z04", "oven", "model3"]),
+        tags: tags2.concat(["Z04", "oven", "ev-sedan"]),
         anchors: {
           focus: { tx: 9.5, ty: 3.1, tz: -19.5, azim: 0.18, elev: 0.27, dist: 21.5, fov: 36 },
           inspection: { tx: 8.0, ty: 2.2, tz: -16.0, azim: -1.41, elev: 0.1, dist: 16, fov: 40 },

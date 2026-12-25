@@ -15,7 +15,7 @@
    Usage:
      node qa-df/make-tour-video.mjs \
        --ffmpeg=/path/to/ffmpeg \
-       --out=exports/DF-01-2.0-model3-overview-cutaway-tour-1080p60.mp4
+       --out=exports/DF-01-2.0-ev-sedan-overview-cutaway-tour-1080p60.mp4
 
    Requirements: Node 22+, Google Chrome, an ffmpeg binary. The
    screencast uses Chrome DevTools Protocol directly; no npm deps.
@@ -43,7 +43,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const FFMPEG = arg("ffmpeg", process.env.FFMPEG || "ffmpeg");
 const FILE = path.resolve(ROOT, arg("file", "digital-factory-3d.html"));
-const OUT = path.resolve(ROOT, arg("out", "exports/DF-01-2.0-model3-overview-cutaway-tour-1080p60.mp4"));
+const OUT = path.resolve(ROOT, arg("out", "exports/DF-01-2.0-ev-sedan-overview-cutaway-tour-1080p60.mp4"));
 const W = Number(arg("width", "1920"));
 const H = Number(arg("height", "1080"));
 const FPS = Number(arg("fps", "60"));

@@ -1,8 +1,8 @@
 /* ============================================================
-   50 · assembly — Model 3 总装线 / FINAL ASSEMBLY (Z06) + EOL (Z07)
+   50 · assembly — EV SEDAN 总装线 / FINAL ASSEMBLY (Z06) + EOL (Z07)
    ----------------------------------------
-   DF-01 2.0 hero line: a Model 3-class pure-electric fastback sedan
-   (unofficial study, no Tesla marks) built from shared pre-merged
+   DF-01 2.0 hero line: a pure-electric fastback sedan
+   (unofficial study, no automaker marks) built from shared pre-merged
    stage geometry and fitted with a structural battery pack, rear drive
    unit, glass roof, minimalist cabin, aero wheels and a charge port.
 
@@ -52,7 +52,7 @@
   for (let i = 0; i < NST; i++) ST_X.push(X0 + 1.7 + i * PITCH);   // 19.7 .. 60.5
 
   /* A car changes state when its centre crosses a station-cell boundary,
-     so each station shows the Model 3 assembly state for that process
+     so each station shows the EV sedan assembly state for that process
      step. The last boundary is the exit to EOL, after the transfer
      station; stage 13 (COMPLETE) covers the Z07 EOL / dispatch drive. */
   const CAR_STAGE_THRESHOLDS = [];
@@ -63,7 +63,7 @@
     "GLASS ROOF", "INTERIOR", "FLUID FILL", "WHEELS", "TRIM", "TORQUE",
     "INSPECT", "CHARGE", "COMPLETE",
   ];
-  /* Parts added by each stage (see buildCarKit for the Model 3 part
+  /* Parts added by each stage (see buildCarKit for the EV sedan part
      groups).  A stage's parts are visible from the moment the car
      enters that station's cell. */
   const CAR_STAGE_ADD = [
@@ -252,17 +252,17 @@
   }
 
   /* ---------------------------------------------------------------
-     MODEL 3 REFERENCE (unofficial study, no Tesla marks)
+     EV SEDAN REFERENCE (unofficial study, no automaker marks)
      L 4.72 · W 1.85 · H 1.44 m · wheelbase 2.875 m (1.49 / -1.385)
      Front is +x. Local y=0 is the tyre contact patch (ground / skillet
      conveyor top). Car body is lifted to CAR_Y on the line.
      --------------------------------------------------------------- */
-  const M3 = {
+  const SEDAN = {
     L: 4.72, W: 1.85, H: 1.44, WB: 2.875,
     FAX: 1.49, RAX: -1.385, WR: 0.345, TW: 0.245, WZ: 0.748,
     BEV: 0.045, CBEV: 0.04,
   };
-  const M3C = {
+  const SEDANC = {
     bodyDk: 0x15181b, lampLens: 0x2a343c, under: 0x16191c, underDk: 0x111416, arch: 0x121415,
     cav: 0x1d2023, cavDk: 0x15181b, cavRib: 0x282d31,
     skid: 0x333a41, skidDk: 0x252b30, skidPad: 0x6b7379, amber: 0xe2a92b,
@@ -285,68 +285,68 @@
 
   /* ---------------- body side profiles (outline, pre-bevel) ---------------- */
   // Rounded, low nose + rounded fastback tail with a short ducktail; wheel-arch notches.
-  const M3_FRONT_ARCH = arcPts(M3.FAX, M3.WR, 0.405, -0.212, PI + 0.212, 12);
-  const M3_FRONT_PTS = [
+  const SEDAN_FRONT_ARCH = arcPts(SEDAN.FAX, SEDAN.WR, 0.405, -0.212, PI + 0.212, 12);
+  const SEDAN_FRONT_PTS = [
     [0.90, 0.26], [0.90, 0.945], [1.00, 0.955], [1.18, 0.950], [1.40, 0.932],
     [1.62, 0.905], [1.82, 0.870], [2.00, 0.828], [2.16, 0.782], [2.26, 0.748],
     [2.30, 0.720], [2.315, 0.685], [2.315, 0.610], [2.315, 0.520], [2.300, 0.460],
     [2.265, 0.410], [2.210, 0.370], [2.140, 0.335], [2.050, 0.305], [1.960, 0.285], [1.895, 0.272],
-  ].concat(M3_FRONT_ARCH, [[0.90, 0.26]]);
-  const M3_REAR_ARCH = arcPts(M3.RAX, M3.WR, 0.405, PI + 0.212, -0.212, 12);
-  const M3_REAR_PTS = [
+  ].concat(SEDAN_FRONT_ARCH, [[0.90, 0.26]]);
+  const SEDAN_REAR_ARCH = arcPts(SEDAN.RAX, SEDAN.WR, 0.405, PI + 0.212, -0.212, 12);
+  const SEDAN_REAR_PTS = [
     [-0.99, 0.26], [-0.99, 0.930], [-1.12, 0.948], [-1.34, 0.965], [-1.58, 0.978],
     [-1.80, 0.985], [-2.00, 0.995], [-2.16, 1.000], [-2.24, 0.995], [-2.30, 0.972],
     [-2.315, 0.935], [-2.315, 0.870], [-2.315, 0.800], [-2.305, 0.715], [-2.280, 0.630],
     [-2.230, 0.555], [-2.160, 0.485], [-2.070, 0.420], [-1.970, 0.365], [-1.860, 0.312],
     [-1.790, 0.274],
-  ].concat(M3_REAR_ARCH, [[-0.99, 0.26]]);
+  ].concat(SEDAN_REAR_ARCH, [[-0.99, 0.26]]);
   // Top outline tables (pre-bevel outline y; the top wall sits ~0.036 above these).
-  const M3_FRONT_TOP = [
+  const SEDAN_FRONT_TOP = [
     [0.90, 0.945], [1.00, 0.955], [1.18, 0.950], [1.40, 0.932], [1.62, 0.905],
     [1.82, 0.870], [2.00, 0.828], [2.16, 0.782], [2.26, 0.748], [2.30, 0.720], [2.315, 0.685],
   ];
-  const M3_REAR_TOP = [
+  const SEDAN_REAR_TOP = [
     [-2.315, 0.935], [-2.30, 0.972], [-2.24, 0.995], [-2.16, 1.000], [-2.00, 0.995],
     [-1.80, 0.985], [-1.58, 0.978], [-1.34, 0.965], [-1.12, 0.948], [-0.99, 0.930],
   ];
   // Nose / tail face tables, keyed by height y (outline x).
-  const M3_NOSE_Y = [
+  const SEDAN_NOSE_Y = [
     [0.272, 1.895], [0.285, 1.960], [0.305, 2.050], [0.335, 2.140], [0.370, 2.210],
     [0.410, 2.265], [0.460, 2.300], [0.520, 2.315], [0.610, 2.315], [0.685, 2.315],
   ];
-  const M3_TAIL_Y = [
+  const SEDAN_TAIL_Y = [
     [0.365, -1.970], [0.420, -2.070], [0.485, -2.160], [0.555, -2.230], [0.630, -2.280],
     [0.710, -2.305], [0.790, -2.315], [0.855, -2.315], [0.920, -2.315],
   ];
-  function noseOutlineX(y) { return interpAsc(M3_NOSE_Y, clamp(y, 0.272, 0.685)); }
-  function tailOutlineX(y) { return interpAsc(M3_TAIL_Y, clamp(y, 0.365, 0.92)); }
-  function noseFaceX(y) { return noseOutlineX(y) + M3.BEV; }
-  function tailFaceX(y) { return tailOutlineX(y) - M3.BEV; }
+  function noseOutlineX(y) { return interpAsc(SEDAN_NOSE_Y, clamp(y, 0.272, 0.685)); }
+  function tailOutlineX(y) { return interpAsc(SEDAN_TAIL_Y, clamp(y, 0.365, 0.92)); }
+  function noseFaceX(y) { return noseOutlineX(y) + SEDAN.BEV; }
+  function tailFaceX(y) { return tailOutlineX(y) - SEDAN.BEV; }
   // Bevel-expanded nose / tail face placement. `yo` is the outline height in the
   // tables above; the point is offset by BEV + `off` along the true face normal,
   // so trims / intakes / lamps sit flush on the curved (undercut) fascia.
-  const M3_TAIL_FULL = [[0.274, -1.790], [0.312, -1.860]].concat(M3_TAIL_Y);
+  const SEDAN_TAIL_FULL = [[0.274, -1.790], [0.312, -1.860]].concat(SEDAN_TAIL_Y);
   function noseSurf(yo, z, off) {
     const yc = clamp(yo, 0.272, 0.685);
-    const xo = interpAsc(M3_NOSE_Y, yc);
+    const xo = interpAsc(SEDAN_NOSE_Y, yc);
     const y0 = Math.max(0.272, yc - 0.012), y1 = Math.min(0.685, yc + 0.012);
-    const s = (interpAsc(M3_NOSE_Y, y1) - interpAsc(M3_NOSE_Y, y0)) / (y1 - y0 || 1e-4);
+    const s = (interpAsc(SEDAN_NOSE_Y, y1) - interpAsc(SEDAN_NOSE_Y, y0)) / (y1 - y0 || 1e-4);
     const l = Math.hypot(1, s) || 1;
-    const d = M3.BEV + (off || 0);
+    const d = SEDAN.BEV + (off || 0);
     return mapF(xo + d / l, yc - s * d / l, z);
   }
   function tailSurf(yo, z, off) {
     const yc = clamp(yo, 0.274, 0.92);
-    const xo = interpAsc(M3_TAIL_FULL, yc);
+    const xo = interpAsc(SEDAN_TAIL_FULL, yc);
     const y0 = Math.max(0.274, yc - 0.012), y1 = Math.min(0.92, yc + 0.012);
-    const s = (interpAsc(M3_TAIL_FULL, y1) - interpAsc(M3_TAIL_FULL, y0)) / (y1 - y0 || 1e-4);
+    const s = (interpAsc(SEDAN_TAIL_FULL, y1) - interpAsc(SEDAN_TAIL_FULL, y0)) / (y1 - y0 || 1e-4);
     const l = Math.hypot(1, s) || 1;
-    const d = M3.BEV + (off || 0);
+    const d = SEDAN.BEV + (off || 0);
     return mapR(xo - d / l, yc + s * d / l, z);
   }
 
   /* ---------------- body warp: plan rounding, taper, section curvature ---------------- */
-  const M3_ZMAX = 0.925;
+  const SEDAN_ZMAX = 0.925;
   function gySide(y) { return 1 - 0.070 * sm((y - 0.72) / 0.26) - 0.060 * sm((0.47 - y) / 0.22); }
   function taperF(x) { return 1 - 0.110 * sm((x - 1.20) / 1.16); }
   function taperR(x) { return 1 - 0.110 * sm((-x - 1.20) / 1.16); }
@@ -354,11 +354,11 @@
   function bendR(x) { return 0.095 * sm((-x - 1.90) / 0.46); }
   // Map a pre-warp point on the front / rear clip into the rounded body.
   function mapF(x, y, z) {
-    const zn = z / M3_ZMAX;
+    const zn = z / SEDAN_ZMAX;
     return [x - bendF(x) * zn * zn, y, z * taperF(x) * gySide(y)];
   }
   function mapR(x, y, z) {
-    const zn = z / M3_ZMAX;
+    const zn = z / SEDAN_ZMAX;
     return [x + bendR(x) * zn * zn, y, z * taperR(x) * gySide(y)];
   }
   function boxMask(v, a, b, e) { return sm((v - a) / e) * sm((b - v) / e); }
@@ -368,7 +368,7 @@
   function topRawF(x, z) {
     const u = clamp(z / 0.88, -1, 1);
     const xc = clamp(x, 0.90, 2.315);
-    let y = interpAsc(M3_FRONT_TOP, xc) + 0.036 + (0.040 - 0.018 * sm((x - 1.0) / 1.15)) * (1 - u * u);
+    let y = interpAsc(SEDAN_FRONT_TOP, xc) + 0.036 + (0.040 - 0.018 * sm((x - 1.0) / 1.15)) * (1 - u * u);
     y += 0.016 * Math.exp(-Math.pow((Math.abs(u) - 0.80) / 0.16, 2)) * sm((x - 0.95) / 0.45);
     y += 0.010 * Math.exp(-Math.pow(u / 0.24, 2)) * sm((x - 0.95) / 0.55);
     return y;
@@ -376,7 +376,7 @@
   function topRawR(x, z) {
     const u = clamp(z / 0.88, -1, 1);
     const xc = clamp(x, -2.315, -0.99);
-    let y = interpAsc(M3_REAR_TOP, xc) + 0.036 + 0.032 * (1 - u * u);
+    let y = interpAsc(SEDAN_REAR_TOP, xc) + 0.036 + 0.032 * (1 - u * u);
     y += 0.016 * Math.exp(-Math.pow((Math.abs(u) - 0.80) / 0.16, 2)) * sm((-x - 0.95) / 0.45);
     return y;
   }
@@ -391,7 +391,7 @@
   function frontNoseW(y, z, off) { return mapF(noseFaceX(y) + (off || 0), y, z); }
   function rearTailW(y, z, off) { return mapR(tailFaceX(y) - (off || 0), y, z); }
   function sideW(x, y, s, off) {
-    const P = mapR(x, y, s * M3_ZMAX);
+    const P = mapR(x, y, s * SEDAN_ZMAX);
     P[2] += s * (off || 0);
     return P;
   }
@@ -565,7 +565,7 @@
     const zs = [0.52, 0.68, 0.82, 0.905];
     return patchGeo(8, zs.length - 1, (u, v) => {
       const a = -0.31 + (PI + 0.62) * u;
-      const x = ax + R * Math.cos(a), y = M3.WR + R * Math.sin(a);
+      const x = ax + R * Math.cos(a), y = SEDAN.WR + R * Math.sin(a);
       const zi = v * (zs.length - 1), k = Math.min(zs.length - 2, Math.floor(zi)), f = zi - k;
       const z = s * lerp(zs[k], zs[k + 1], f);
       return mapFn(x, y, z);
@@ -573,7 +573,7 @@
   }
 
   /* ---------------------------------------------------------------
-     CAR KIT — Model 3-class fastback EV sedan, faces +x
+     CAR KIT — pure-electric fastback EV sedan, faces +x
      Rounded warped-extrusion body, lofted glass canopy + side glass,
      swept headlamps / through tail-lamp, curved lids & bumpers.
      Named part groups are pre-merged into shared stage geometry so all
@@ -600,7 +600,7 @@
       for (let i = 0; i < p.count; i++) {
         let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         const xc = clamp(x, 0.90, 2.315);
-        const ot = interpAsc(M3_FRONT_TOP, xc);
+        const ot = interpAsc(SEDAN_FRONT_TOP, xc);
         if (y >= ot - 0.008) {
           const az = Math.abs(z);
           if (az <= 0.88) y = topShellF(xc, z);
@@ -621,7 +621,7 @@
       for (let i = 0; i < p.count; i++) {
         let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         const xc = clamp(x, -2.315, -0.99);
-        const ot = interpAsc(M3_REAR_TOP, xc);
+        const ot = interpAsc(SEDAN_REAR_TOP, xc);
         if (y >= ot - 0.008) {
           const az = Math.abs(z);
           if (az <= 0.88) y = topShellR(xc, z);
@@ -637,8 +637,8 @@
       g.computeVertexNormals();
       return smoothNormals(g, 0.006);
     }
-    pt(P.shell, warpFrontGeo(extrudeProfile(M3_FRONT_PTS, M3.BEV, 1.76, 5)));
-    pt(P.shell, warpRearGeo(extrudeProfile(M3_REAR_PTS, M3.BEV, 1.76, 5)));
+    pt(P.shell, warpFrontGeo(extrudeProfile(SEDAN_FRONT_PTS, SEDAN.BEV, 1.76, 5)));
+    pt(P.shell, warpRearGeo(extrudeProfile(SEDAN_REAR_PTS, SEDAN.BEV, 1.76, 5)));
 
     /* ---------------- rockers + beltline rails bridge the open door aperture ---------------- */
     function loftClosed(xs, secFn, mapFn, outHint) {
@@ -785,7 +785,7 @@
       pt(P.mirrors, cap);
       // dark mirror glass on the rear face + slim stalk to the shoulder
       dk(D.trim, bx(0.012, 0.056, 0.090, 0.568, 1.020, s * 1.004, 0, -s * 0.10, 0), 0x1d2a31);
-      dk(D.trim, bar3(0.705, 0.982, s * 0.868, 0.668, 1.005, s * 0.965, 0.044, 0.036), M3C.trimDk);
+      dk(D.trim, bar3(0.705, 0.982, s * 0.868, 0.668, 1.005, s * 0.965, 0.044, 0.036), SEDANC.trimDk);
     }
 
     /* ---------------- open doors for the loading-bay car ---------------- */
@@ -836,43 +836,43 @@
 
     /* ---------------- cavity: BIW interior, wells, bays, subframe ---------------- */
     // bare floor (the structural pack drops on top of this in stage 1)
-    dk(D.cavity, bx(1.80, 0.035, 1.50, -0.04, 0.335, 0), M3C.cavDk);
-    for (const z of [-0.5, 0, 0.5]) dk(D.cavity, bx(1.74, 0.022, 0.10, -0.04, 0.362, z), M3C.cavRib);
+    dk(D.cavity, bx(1.80, 0.035, 1.50, -0.04, 0.335, 0), SEDANC.cavDk);
+    for (const z of [-0.5, 0, 0.5]) dk(D.cavity, bx(1.74, 0.022, 0.10, -0.04, 0.362, z), SEDANC.cavRib);
     for (const s of [1, -1]) {
-      dk(D.cavity, bx(1.78, 0.60, 0.035, -0.04, 0.67, s * 0.80), M3C.cav);
-      dk(D.cavity, bx(1.80, 0.055, 0.030, -0.04, 0.50, s * 0.79), M3C.cavRib);
-      dk(D.cavity, bx(1.80, 0.030, 0.035, -0.04, 0.765, s * 0.795), M3C.cavDk);
-      dk(D.cavity, bx(1.70, 0.035, 0.045, -0.04, 0.53, s * 0.818), M3C.cavRib);
-      dk(D.cavity, bx(1.70, 0.035, 0.045, -0.04, 0.82, s * 0.818), M3C.cavRib);
+      dk(D.cavity, bx(1.78, 0.60, 0.035, -0.04, 0.67, s * 0.80), SEDANC.cav);
+      dk(D.cavity, bx(1.80, 0.055, 0.030, -0.04, 0.50, s * 0.79), SEDANC.cavRib);
+      dk(D.cavity, bx(1.80, 0.030, 0.035, -0.04, 0.765, s * 0.795), SEDANC.cavDk);
+      dk(D.cavity, bx(1.70, 0.035, 0.045, -0.04, 0.53, s * 0.818), SEDANC.cavRib);
+      dk(D.cavity, bx(1.70, 0.035, 0.045, -0.04, 0.82, s * 0.818), SEDANC.cavRib);
       dk(D.cavity, bx(0.05, 0.10, 0.06, 0.845, 0.70, s * 0.80), 0x676e74);
       dk(D.cavity, bx(0.05, 0.10, 0.06, -0.925, 0.70, s * 0.80), 0x676e74);
       // B-pillar lower (black, visible in the gap between the doors)
       dk(D.cavity, bx(0.078, 0.58, 0.060, -0.060, 0.66, s * 0.878), 0x1e2226);
       dk(D.cavity, bx(0.028, 0.07, 0.012, -0.060, 0.72, s * 0.900), 0x3a4045);
     }
-    dk(D.cavity, bx(0.04, 0.60, 1.26, 0.855, 0.67, 0), M3C.cav);
-    dk(D.cavity, bx(0.04, 0.58, 1.26, -0.935, 0.66, 0), M3C.cav);
+    dk(D.cavity, bx(0.04, 0.60, 1.26, 0.855, 0.67, 0), SEDANC.cav);
+    dk(D.cavity, bx(0.04, 0.58, 1.26, -0.935, 0.66, 0), SEDANC.cav);
     dk(D.cavity, bx(0.025, 0.16, 0.60, 0.832, 0.55, 0.36), 0x262b2f);
     // dark underbody panels below the painted clips
-    dk(D.cavity, bx(1.14, 0.025, 1.40, 1.50, 0.212, 0), M3C.under);
-    dk(D.cavity, bx(1.02, 0.025, 1.38, -1.52, 0.212, 0), M3C.under);
+    dk(D.cavity, bx(1.14, 0.025, 1.40, 1.50, 0.212, 0), SEDANC.under);
+    dk(D.cavity, bx(1.02, 0.025, 1.38, -1.52, 0.212, 0), SEDANC.under);
     for (const z of [-0.46, 0.46]) {
-      dk(D.cavity, bx(1.05, 0.016, 0.07, 1.50, 0.196, z), M3C.underDk);
-      dk(D.cavity, bx(0.95, 0.016, 0.07, -1.52, 0.196, z), M3C.underDk);
+      dk(D.cavity, bx(1.05, 0.016, 0.07, 1.50, 0.196, z), SEDANC.underDk);
+      dk(D.cavity, bx(0.95, 0.016, 0.07, -1.52, 0.196, z), SEDANC.underDk);
     }
     // dark wheel-well liners tucked inside the round arches (leave the centre open)
-    dk(D.cavity, archLiner(M3.FAX, 1, mapF), M3C.arch);
-    dk(D.cavity, archLiner(M3.FAX, -1, mapF), M3C.arch);
-    dk(D.cavity, archLiner(M3.RAX, 1, mapR), M3C.arch);
-    dk(D.cavity, archLiner(M3.RAX, -1, mapR), M3C.arch);
+    dk(D.cavity, archLiner(SEDAN.FAX, 1, mapF), SEDANC.arch);
+    dk(D.cavity, archLiner(SEDAN.FAX, -1, mapF), SEDANC.arch);
+    dk(D.cavity, archLiner(SEDAN.RAX, 1, mapR), SEDANC.arch);
+    dk(D.cavity, archLiner(SEDAN.RAX, -1, mapR), SEDANC.arch);
     // front subframe, steering rack and hubs (in the front arches before wheels)
     dk(D.cavity, bx(0.12, 0.10, 1.26, 1.30, 0.29, 0), 0x2b3035);
     dk(D.cavity, bx(0.10, 0.07, 0.10, 1.44, 0.30, 0), 0x2b3035);
     dk(D.cavity, cyl(0.035, 1.10, 8, 1.35, 0.31, 0, PI / 2), 0x3a4046);
     for (const s of [1, -1]) {
-      dk(D.cavity, bar3(1.30, 0.29, s * 0.44, M3.FAX, 0.33, s * 0.76, 0.06, 0.05), 0x3a4046);
-      dk(D.cavity, cyl(0.080, 0.13, 12, M3.FAX, M3.WR, s * 0.775, PI / 2), M3C.hub);
-      dk(D.cavity, cyl(0.030, 0.16, 8, M3.FAX, M3.WR, s * 0.775, PI / 2), 0x8f959a);
+      dk(D.cavity, bar3(1.30, 0.29, s * 0.44, SEDAN.FAX, 0.33, s * 0.76, 0.06, 0.05), 0x3a4046);
+      dk(D.cavity, cyl(0.080, 0.13, 12, SEDAN.FAX, SEDAN.WR, s * 0.775, PI / 2), SEDANC.hub);
+      dk(D.cavity, cyl(0.030, 0.16, 8, SEDAN.FAX, SEDAN.WR, s * 0.775, PI / 2), 0x8f959a);
     }
     // dark frunk / trunk bays sitting in the shallow recessed shell top
     dk(D.cavity, patchGeo(7, 5, (u, v) => frontTopW(0.968 + 1.172 * u, -0.688 + 1.376 * v, 0.0026, false), [0, 1, 0]), 0x14181b);
@@ -888,63 +888,63 @@
 
     /* ---------------- assembly skid (removed at WHEELS) ---------------- */
     for (const s of [1, -1]) {
-      dk(D.skid, bx(3.55, 0.16, 0.15, -0.05, 0.10, s * 0.66), M3C.skid);
-      dk(D.skid, bx(3.55, 0.035, 0.19, -0.05, 0.185, s * 0.66), M3C.skidPad);
+      dk(D.skid, bx(3.55, 0.16, 0.15, -0.05, 0.10, s * 0.66), SEDANC.skid);
+      dk(D.skid, bx(3.55, 0.035, 0.19, -0.05, 0.185, s * 0.66), SEDANC.skidPad);
       for (const x of [-1.12, 0, 1.12]) {
-        dk(D.skid, bx(0.28, 0.075, 0.28, x, 0.17, s * 0.66), M3C.skidPad);
-        dk(D.skid, bx(0.13, 0.045, 0.15, x, 0.125, s * 0.66), M3C.amber);
+        dk(D.skid, bx(0.28, 0.075, 0.28, x, 0.17, s * 0.66), SEDANC.skidPad);
+        dk(D.skid, bx(0.13, 0.045, 0.15, x, 0.125, s * 0.66), SEDANC.amber);
       }
     }
-    for (const x of [-1.12, 0, 1.12]) dk(D.skid, bx(0.12, 0.10, 1.44, x, 0.07, 0), M3C.skidDk);
-    dk(D.skid, bx(0.16, 0.20, 1.30, 1.74, 0.12, 0), M3C.skid);
-    dk(D.skid, bx(0.16, 0.20, 1.30, -1.84, 0.12, 0), M3C.skid);
-    dk(D.skid, bx(0.24, 0.035, 0.18, 1.80, 0.235, 0), M3C.amber);
-    dk(D.skid, bx(0.24, 0.035, 0.18, -1.90, 0.235, 0), M3C.amber);
+    for (const x of [-1.12, 0, 1.12]) dk(D.skid, bx(0.12, 0.10, 1.44, x, 0.07, 0), SEDANC.skidDk);
+    dk(D.skid, bx(0.16, 0.20, 1.30, 1.74, 0.12, 0), SEDANC.skid);
+    dk(D.skid, bx(0.16, 0.20, 1.30, -1.84, 0.12, 0), SEDANC.skid);
+    dk(D.skid, bx(0.24, 0.035, 0.18, 1.80, 0.235, 0), SEDANC.amber);
+    dk(D.skid, bx(0.24, 0.035, 0.18, -1.90, 0.235, 0), SEDANC.amber);
 
     /* ---------------- structural battery pack (stage 1) ---------------- */
-    dk(D.pack, bx(1.76, 0.12, 1.52, -0.04, 0.29, 0), M3C.tray);
+    dk(D.pack, bx(1.76, 0.12, 1.52, -0.04, 0.29, 0), SEDANC.tray);
     for (const z of [-0.56, -0.20, 0.20, 0.56]) {
-      dk(D.pack, bx(1.66, 0.035, 0.085, -0.04, 0.218, z), M3C.trayDk);
+      dk(D.pack, bx(1.66, 0.035, 0.085, -0.04, 0.218, z), SEDANC.trayDk);
     }
-    for (const z of [-0.38, 0.38]) dk(D.pack, bx(1.58, 0.022, 0.050, -0.04, 0.198, z), M3C.hvDk);
-    dk(D.pack, bx(1.76, 0.05, 0.10, -0.04, 0.405, 0.71), M3C.frame);
-    dk(D.pack, bx(1.76, 0.05, 0.10, -0.04, 0.405, -0.71), M3C.frame);
-    dk(D.pack, bx(0.10, 0.05, 1.52, 0.80, 0.405, 0), M3C.frame);
-    dk(D.pack, bx(0.10, 0.05, 1.52, -0.88, 0.405, 0), M3C.frame);
+    for (const z of [-0.38, 0.38]) dk(D.pack, bx(1.58, 0.022, 0.050, -0.04, 0.198, z), SEDANC.hvDk);
+    dk(D.pack, bx(1.76, 0.05, 0.10, -0.04, 0.405, 0.71), SEDANC.frame);
+    dk(D.pack, bx(1.76, 0.05, 0.10, -0.04, 0.405, -0.71), SEDANC.frame);
+    dk(D.pack, bx(0.10, 0.05, 1.52, 0.80, 0.405, 0), SEDANC.frame);
+    dk(D.pack, bx(0.10, 0.05, 1.52, -0.88, 0.405, 0), SEDANC.frame);
     for (let k = 0; k < 5; k++) {
       const cx = -0.70 + k * 0.34;
       for (const s of [-1, 1]) {
-        dk(D.pack, bx(0.30, 0.055, 0.58, cx, 0.415, s * 0.36), k % 2 ? M3C.cellDk : M3C.cell);
+        dk(D.pack, bx(0.30, 0.055, 0.58, cx, 0.415, s * 0.36), k % 2 ? SEDANC.cellDk : SEDANC.cell);
         dk(D.pack, bx(0.24, 0.022, 0.50, cx, 0.446, s * 0.36), 0x2a3036);
         dk(D.pack, bx(0.055, 0.030, 0.075, cx + 0.10, 0.455, s * 0.57), 0x23282c);
       }
     }
-    dk(D.pack, bx(1.58, 0.020, 0.040, -0.04, 0.448, 0), M3C.hv);
-    dk(D.pack, bx(0.14, 0.07, 0.18, 0.83, 0.42, -0.40), M3C.hv);
+    dk(D.pack, bx(1.58, 0.020, 0.040, -0.04, 0.448, 0), SEDANC.hv);
+    dk(D.pack, bx(0.14, 0.07, 0.18, 0.83, 0.42, -0.40), SEDANC.hv);
     dk(D.pack, bx(0.12, 0.05, 0.14, 0.83, 0.42, 0.40), 0x23282c);
 
     /* ---------------- rear drive unit (stage 2) ---------------- */
     for (const s of [1, -1]) {
-      dk(D.drive, bx(1.02, 0.08, 0.10, -1.42, 0.30, s * 0.55), M3C.subframe);
-      dk(D.drive, bx(0.12, 0.10, 0.16, -1.88, 0.31, s * 0.55), M3C.subframe);
-      dk(D.drive, bx(0.12, 0.10, 0.16, -0.98, 0.31, s * 0.55), M3C.subframe);
-      dk(D.drive, cyl(0.085, 0.14, 12, M3.RAX, M3.WR, s * 0.775, PI / 2), M3C.hub);
-      dk(D.drive, cyl(0.030, 0.17, 8, M3.RAX, M3.WR, s * 0.775, PI / 2), 0x8f959a);
+      dk(D.drive, bx(1.02, 0.08, 0.10, -1.42, 0.30, s * 0.55), SEDANC.subframe);
+      dk(D.drive, bx(0.12, 0.10, 0.16, -1.88, 0.31, s * 0.55), SEDANC.subframe);
+      dk(D.drive, bx(0.12, 0.10, 0.16, -0.98, 0.31, s * 0.55), SEDANC.subframe);
+      dk(D.drive, cyl(0.085, 0.14, 12, SEDAN.RAX, SEDAN.WR, s * 0.775, PI / 2), SEDANC.hub);
+      dk(D.drive, cyl(0.030, 0.17, 8, SEDAN.RAX, SEDAN.WR, s * 0.775, PI / 2), 0x8f959a);
     }
-    dk(D.drive, bx(0.12, 0.08, 1.16, -1.88, 0.30, 0), M3C.subframe);
-    dk(D.drive, bx(0.12, 0.08, 1.16, -0.98, 0.30, 0), M3C.subframe);
-    dk(D.drive, cyl(0.045, 1.55, 10, M3.RAX, M3.WR, 0, PI / 2), 0x3a4045);
-    dk(D.drive, cyl(0.135, 0.44, 12, -1.50, 0.385, 0.06, PI / 2), M3C.motor);
-    for (const dz of [-0.12, 0.06, 0.22]) dk(D.drive, cyl(0.148, 0.035, 12, -1.50, 0.385, dz, PI / 2), M3C.motorDk);
-    dk(D.drive, bx(0.36, 0.14, 0.32, -1.51, 0.545, 0.02), M3C.inverter);
+    dk(D.drive, bx(0.12, 0.08, 1.16, -1.88, 0.30, 0), SEDANC.subframe);
+    dk(D.drive, bx(0.12, 0.08, 1.16, -0.98, 0.30, 0), SEDANC.subframe);
+    dk(D.drive, cyl(0.045, 1.55, 10, SEDAN.RAX, SEDAN.WR, 0, PI / 2), 0x3a4045);
+    dk(D.drive, cyl(0.135, 0.44, 12, -1.50, 0.385, 0.06, PI / 2), SEDANC.motor);
+    for (const dz of [-0.12, 0.06, 0.22]) dk(D.drive, cyl(0.148, 0.035, 12, -1.50, 0.385, dz, PI / 2), SEDANC.motorDk);
+    dk(D.drive, bx(0.36, 0.14, 0.32, -1.51, 0.545, 0.02), SEDANC.inverter);
     for (let k = 0; k < 4; k++) dk(D.drive, bx(0.30, 0.025, 0.035, -1.51, 0.622, -0.10 + k * 0.08), 0x3b4248);
-    dk(D.drive, bx(0.11, 0.08, 0.13, -1.33, 0.58, 0.02), M3C.hv);
-    dk(D.drive, bx(0.30, 0.30, 0.26, -1.45, 0.39, -0.32), M3C.reducer);
+    dk(D.drive, bx(0.11, 0.08, 0.13, -1.33, 0.58, 0.02), SEDANC.hv);
+    dk(D.drive, bx(0.30, 0.30, 0.26, -1.45, 0.39, -0.32), SEDANC.reducer);
     dk(D.drive, cyl(0.115, 0.08, 12, -1.45, 0.39, -0.17, PI / 2), 0x2c3237);
     dk(D.drive, bx(0.16, 0.09, 0.05, -1.52, 0.47, 0.22), 0x2c3237);
     dk(D.drive, bx(0.12, 0.05, 0.16, -1.62, 0.46, -0.10), 0x2c3237);
-    dk(D.drive, bx(0.10, 0.045, 0.14, -1.44, 0.50, 0.28), M3C.amber);
-    dk(D.drive, hose([[-0.88, 0.44, -0.20], [-1.05, 0.47, -0.20], [-1.22, 0.56, -0.18], [-1.36, 0.60, -0.10]], 0.022, 5), M3C.hv);
+    dk(D.drive, bx(0.10, 0.045, 0.14, -1.44, 0.50, 0.28), SEDANC.amber);
+    dk(D.drive, hose([[-0.88, 0.44, -0.20], [-1.05, 0.47, -0.20], [-1.22, 0.56, -0.18], [-1.36, 0.60, -0.10]], 0.022, 5), SEDANC.hv);
 
     /* ---------------- battery / drive bolt torque (stage 3) ---------------- */
     const TORQUE1 = [
@@ -952,14 +952,14 @@
       [-0.86, 0.24, 0.72], [0.78, 0.24, 0.72], [-0.86, 0.24, -0.72], [0.78, 0.24, -0.72],
     ];
     for (const p of TORQUE1) {
-      dk(D.torque1, bx(0.040, 0.016, 0.060, p[0], p[1], p[2]), M3C.amber);
+      dk(D.torque1, bx(0.040, 0.016, 0.060, p[0], p[1], p[2]), SEDANC.amber);
       dk(D.torque1, cyl(0.020, 0.030, 6, p[0], p[1] + 0.010, p[2], 0, 0, 0), 0xb9bdc0);
     }
     for (const p of [[-1.88, 0.36, 0.55], [-1.88, 0.36, -0.55], [-0.98, 0.36, 0.55], [-0.98, 0.36, -0.55]]) {
-      dk(D.torque1, bx(0.050, 0.020, 0.050, p[0], p[1], p[2]), M3C.amber);
+      dk(D.torque1, bx(0.050, 0.020, 0.050, p[0], p[1], p[2]), SEDANC.amber);
     }
-    dk(D.torque1, bx(0.080, 0.030, 0.050, -1.30, 0.70, 0.02), M3C.hv);
-    dk(D.torque1, bx(0.055, 0.015, 0.075, 0.84, 0.455, -0.40), M3C.amber);
+    dk(D.torque1, bx(0.080, 0.030, 0.050, -1.30, 0.70, 0.02), SEDANC.hv);
+    dk(D.torque1, bx(0.055, 0.015, 0.075, 0.84, 0.455, -0.40), SEDANC.amber);
     /* ---------------- door trim: flush handles + shut lines (stage 4) ---------------- */
     function sideSeamV(xs, y0, y1, s, w) {
       return patchGeo(1, 5, (u, v) => {
@@ -980,10 +980,10 @@
         for (const [g, hex] of handleParts(xh, s)) dk(D.doorTrim, g, hex);
       }
       for (const xs of [0.852, -0.027, -0.093, -0.932]) {
-        dk(D.doorTrim, sideSeamV(xs, 0.375, 0.948, s, 0.011), M3C.trimDk);
+        dk(D.doorTrim, sideSeamV(xs, 0.375, 0.948, s, 0.011), SEDANC.trimDk);
       }
-      dk(D.doorTrim, sideSeamH(0.372, -0.025, 0.375, s, 0.011), M3C.trimDk);
-      dk(D.doorTrim, sideSeamH(-0.095, -0.928, 0.375, s, 0.011), M3C.trimDk);
+      dk(D.doorTrim, sideSeamH(0.372, -0.025, 0.375, s, 0.011), SEDANC.trimDk);
+      dk(D.doorTrim, sideSeamH(-0.095, -0.928, 0.375, s, 0.011), SEDANC.trimDk);
     }
 
     /* ---------------- glass roof: canopy shell + side glass + pillars (stage 5) ----------------
@@ -1039,7 +1039,7 @@
       g.setIndex(idx);
       g.computeVertexNormals();
       smoothNormals(g, 0.02);
-      dk(D.glass, g, M3C.glass);
+      dk(D.glass, g, SEDANC.glass);
     })();
     // side window: ruled between beltline and roof edge, following the A/C-pillar slant
     function sideWindow(xB0, xB1, xT0, xT1, s) {
@@ -1058,8 +1058,8 @@
         const p = ptAt(u, v);
         return [p[0], p[1] - 0.008, p[2] - s * 0.012];
       }, [0, -0.35, -s], 0.02);
-      dk(D.sideGlass, outer, M3C.glassSide);
-      dk(D.sideGlass, inner, M3C.glassSide);
+      dk(D.sideGlass, outer, SEDANC.glassSide);
+      dk(D.sideGlass, inner, SEDANC.glassSide);
     }
     for (const s of [1, -1]) {
       sideWindow(0.835, -0.060, 0.175, -0.052, s);   // front door window
@@ -1072,7 +1072,7 @@
           pts.push([x, canEdgeY(x) + 0.004, s * (canW(x) - 0.004)]);
           nrm.push([0, 0.92, s * 0.39]);
         }
-        dk(D.glass, sweptBand(pts, nrm, 0.062, 0.030), M3C.pillar);
+        dk(D.glass, sweptBand(pts, nrm, 0.062, 0.030), SEDANC.pillar);
       }
       // beltline rubber trim at the base of the side glass
       {
@@ -1082,49 +1082,49 @@
           pts.push([x, 0.992, s * 0.812]);
           nrm.push([0, 0.55, s * 0.84]);
         }
-        dk(D.glass, sweptBand(pts, nrm, 0.040, 0.022), M3C.pillar);
+        dk(D.glass, sweptBand(pts, nrm, 0.040, 0.022), SEDANC.pillar);
       }
       // black leading edge of the C-pillar (rear window frame)
       {
         const pts = [[-0.930, 0.990, 0.814], [-0.912, 1.09, 0.784], [-0.896, 1.19, 0.750], [-0.884, 1.28, 0.720], [-0.876, 1.335, 0.700]];
         const nrm = pts.map(() => [0.05, 0.35, s * 0.93]);
-        dk(D.glass, sweptBand(pts.map((p) => [p[0], p[1], s * p[2]]), nrm, 0.058, 0.030), M3C.pillar);
+        dk(D.glass, sweptBand(pts.map((p) => [p[0], p[1], s * p[2]]), nrm, 0.058, 0.030), SEDANC.pillar);
       }
       // B-pillar between front and rear side glass
       {
         const pts = [[-0.061, 0.990, 0.814], [-0.058, 1.10, 0.778], [-0.055, 1.22, 0.738], [-0.052, 1.33, 0.702]];
         const nrm = pts.map(() => [0.05, 0.35, s * 0.93]);
-        dk(D.glass, sweptBand(pts.map((p) => [p[0], p[1], s * p[2]]), nrm, 0.082, 0.042), M3C.pillar);
+        dk(D.glass, sweptBand(pts.map((p) => [p[0], p[1], s * p[2]]), nrm, 0.082, 0.042), SEDANC.pillar);
       }
     }
 
     /* ---------------- minimalist interior (stage 6) ---------------- */
-    dk(D.interior, bx(1.72, 0.035, 1.42, -0.04, 0.455, 0), M3C.carpet);
+    dk(D.interior, bx(1.72, 0.035, 1.42, -0.04, 0.455, 0), SEDANC.carpet);
     dk(D.interior, bx(0.42, 0.018, 0.62, 0.62, 0.478, 0), 0x2a2e31);
     for (const s of [1, -1]) {
-      dk(D.interior, bx(0.52, 0.14, 0.46, -0.10, 0.56, s * 0.36), M3C.seat);
-      dk(D.interior, bx(0.46, 0.045, 0.08, -0.10, 0.635, s * 0.545), M3C.seatDk);
-      dk(D.interior, bx(0.46, 0.045, 0.08, -0.10, 0.635, s * 0.175), M3C.seatDk);
-      dk(D.interior, bx(0.40, 0.012, 0.30, -0.08, 0.635, s * 0.36), M3C.seatLt);
-      dk(D.interior, bx(0.13, 0.66, 0.44, -0.40, 0.90, s * 0.36, 0, 0, 0.22), M3C.seat);
-      dk(D.interior, bx(0.10, 0.56, 0.07, -0.385, 0.90, s * 0.54, 0, 0, 0.22), M3C.seatDk);
-      dk(D.interior, bx(0.10, 0.56, 0.07, -0.385, 0.90, s * 0.18, 0, 0, 0.22), M3C.seatDk);
-      dk(D.interior, bx(0.018, 0.20, 0.20, -0.335, 0.94, s * 0.36, 0, 0, 0.22), M3C.seatDk);
-      dk(D.interior, bx(0.14, 0.17, 0.26, -0.50, 1.235, s * 0.36, 0, 0, 0.14), M3C.seat);
+      dk(D.interior, bx(0.52, 0.14, 0.46, -0.10, 0.56, s * 0.36), SEDANC.seat);
+      dk(D.interior, bx(0.46, 0.045, 0.08, -0.10, 0.635, s * 0.545), SEDANC.seatDk);
+      dk(D.interior, bx(0.46, 0.045, 0.08, -0.10, 0.635, s * 0.175), SEDANC.seatDk);
+      dk(D.interior, bx(0.40, 0.012, 0.30, -0.08, 0.635, s * 0.36), SEDANC.seatLt);
+      dk(D.interior, bx(0.13, 0.66, 0.44, -0.40, 0.90, s * 0.36, 0, 0, 0.22), SEDANC.seat);
+      dk(D.interior, bx(0.10, 0.56, 0.07, -0.385, 0.90, s * 0.54, 0, 0, 0.22), SEDANC.seatDk);
+      dk(D.interior, bx(0.10, 0.56, 0.07, -0.385, 0.90, s * 0.18, 0, 0, 0.22), SEDANC.seatDk);
+      dk(D.interior, bx(0.018, 0.20, 0.20, -0.335, 0.94, s * 0.36, 0, 0, 0.22), SEDANC.seatDk);
+      dk(D.interior, bx(0.14, 0.17, 0.26, -0.50, 1.235, s * 0.36, 0, 0, 0.14), SEDANC.seat);
       dk(D.interior, bx(0.05, 0.55, 0.045, -0.33, 0.92, s * 0.575, 0, 0, 0.20), 0x3a3f44);
     }
-    dk(D.interior, bx(0.52, 0.13, 1.12, -0.76, 0.56, 0), M3C.seat);
-    dk(D.interior, bx(0.12, 0.56, 1.12, -0.88, 0.86, 0, 0, 0, 0.16), M3C.seat);
+    dk(D.interior, bx(0.52, 0.13, 1.12, -0.76, 0.56, 0), SEDANC.seat);
+    dk(D.interior, bx(0.12, 0.56, 1.12, -0.88, 0.86, 0, 0, 0, 0.16), SEDANC.seat);
     for (const s of [1, -1]) {
-      dk(D.interior, bx(0.13, 0.16, 0.26, -0.905, 1.185, s * 0.36, 0, 0, 0.12), M3C.seat);
-      dk(D.interior, bx(0.44, 0.012, 0.28, -0.74, 0.635, s * 0.36), M3C.seatLt);
+      dk(D.interior, bx(0.13, 0.16, 0.26, -0.905, 1.185, s * 0.36, 0, 0, 0.12), SEDANC.seat);
+      dk(D.interior, bx(0.44, 0.012, 0.28, -0.74, 0.635, s * 0.36), SEDANC.seatLt);
     }
     dk(D.interior, bx(0.02, 0.50, 0.025, -0.78, 0.86, 0.55), 0x33383d);
     dk(D.interior, bx(0.02, 0.50, 0.025, -0.78, 0.86, -0.55), 0x33383d);
     // dashboard: dark shelf, light wood/white strip, slim vents
-    dk(D.interior, bx(0.36, 0.13, 1.46, 0.64, 0.88, 0), M3C.dash);
-    dk(D.interior, bx(0.42, 0.05, 1.46, 0.62, 0.955, 0), M3C.dashTop);
-    dk(D.interior, bx(0.022, 0.058, 1.34, 0.443, 0.892, 0), M3C.wood);
+    dk(D.interior, bx(0.36, 0.13, 1.46, 0.64, 0.88, 0), SEDANC.dash);
+    dk(D.interior, bx(0.42, 0.05, 1.46, 0.62, 0.955, 0), SEDANC.dashTop);
+    dk(D.interior, bx(0.022, 0.058, 1.34, 0.443, 0.892, 0), SEDANC.wood);
     dk(D.interior, bx(0.10, 0.24, 1.42, 0.78, 0.75, 0), 0x1b1e21);
     for (const s of [1, -1]) {
       dk(D.interior, bx(0.022, 0.026, 0.34, 0.432, 0.852, s * 0.48), 0x0b0c0e);
@@ -1133,7 +1133,7 @@
     // 15.4" landscape centre screen
     dk(D.interior, bx(0.038, 0.33, 0.47, 0.482, 1.02, 0, 0, 0, -0.10), 0x0b0d0f);
     dk(D.interior, bx(0.012, 0.265, 0.405, 0.462, 1.02, 0, 0, 0, -0.10), 0x16303a);
-    dk(D.interior, bx(0.008, 0.060, 0.30, 0.455, 1.075, 0, 0, 0, -0.10), M3C.screenGlow);
+    dk(D.interior, bx(0.008, 0.060, 0.30, 0.455, 1.075, 0, 0, 0, -0.10), SEDANC.screenGlow);
     dk(D.interior, bx(0.008, 0.095, 0.15, 0.455, 0.995, -0.075, 0, 0, -0.10), 0x2f5b6b);
     dk(D.interior, bx(0.008, 0.020, 0.11, 0.455, 0.985, 0.12, 0, 0, -0.10), 0x6c7f86);
     dk(D.interior, bx(0.07, 0.08, 0.09, 0.50, 0.935, 0), 0x14171a);
@@ -1159,42 +1159,42 @@
     }
 
     /* ---------------- fluid fill (stage 7) ---------------- */
-    dk(D.fluids, bx(0.11, 0.115, 0.23, 0.925, 1.025, 0.38), M3C.res);
-    dk(D.fluids, cyl(0.043, 0.042, 10, 0.925, 1.100, 0.38), M3C.capOrange);
-    dk(D.fluids, bx(0.10, 0.10, 0.19, 0.925, 1.018, -0.38), M3C.resDk);
-    dk(D.fluids, cyl(0.036, 0.038, 10, 0.925, 1.080, -0.38), M3C.capYellow);
+    dk(D.fluids, bx(0.11, 0.115, 0.23, 0.925, 1.025, 0.38), SEDANC.res);
+    dk(D.fluids, cyl(0.043, 0.042, 10, 0.925, 1.100, 0.38), SEDANC.capOrange);
+    dk(D.fluids, bx(0.10, 0.10, 0.19, 0.925, 1.018, -0.38), SEDANC.resDk);
+    dk(D.fluids, cyl(0.036, 0.038, 10, 0.925, 1.080, -0.38), SEDANC.capYellow);
     dk(D.fluids, bx(0.09, 0.06, 0.11, 0.925, 0.992, 0.02), 0x2a3036);
-    dk(D.fluids, cyl(0.038, 0.042, 10, 0.925, 1.032, 0.02), M3C.capBlue);
+    dk(D.fluids, cyl(0.038, 0.042, 10, 0.925, 1.032, 0.02), SEDANC.capBlue);
     dk(D.fluids, bx(0.16, 0.02, 0.02, 0.925, 1.010, 0.24), 0xd95c1e);
     // underbody coolant / A/C lines running back from the front heat exchanger
-    dk(D.fluids, hose([[1.80, 0.225, 0.36], [1.62, 0.205, 0.46], [1.20, 0.195, 0.42], [0.88, 0.235, 0.36]], 0.023, 5), M3C.hv);
-    dk(D.fluids, hose([[1.80, 0.225, -0.36], [1.62, 0.205, -0.46], [1.20, 0.195, -0.42], [0.88, 0.235, -0.36]], 0.021, 5), M3C.hvDk);
+    dk(D.fluids, hose([[1.80, 0.225, 0.36], [1.62, 0.205, 0.46], [1.20, 0.195, 0.42], [0.88, 0.235, 0.36]], 0.023, 5), SEDANC.hv);
+    dk(D.fluids, hose([[1.80, 0.225, -0.36], [1.62, 0.205, -0.46], [1.20, 0.195, -0.42], [0.88, 0.235, -0.36]], 0.021, 5), SEDANC.hvDk);
     dk(D.fluids, hose([[1.78, 0.23, 0.10], [1.55, 0.21, 0.16], [1.10, 0.19, 0.12], [0.86, 0.23, 0.08]], 0.016, 5), 0x22262a);
     for (const s of [1, -1]) {
       dk(D.fluids, bx(2.95, 0.018, 0.024, -0.35, 0.188, s * 0.60), 0x9aa0a6);
       dk(D.fluids, bx(0.85, 0.022, 0.028, 0.48, 0.190, s * 0.66), 0x8f969c);
     }
-    dk(D.fluids, hose([[-0.90, 0.41, 0.36], [-1.05, 0.33, 0.40], [-1.25, 0.28, 0.38]], 0.020, 5), M3C.hv);
+    dk(D.fluids, hose([[-0.90, 0.41, 0.36], [-1.05, 0.33, 0.40], [-1.25, 0.28, 0.38]], 0.020, 5), SEDANC.hv);
 
     /* ---------------- aero wheels + brakes (stage 8) ---------------- */
-    function m3Wheel(ax, s) {
-      const wz = s * M3.WZ, zf = wz + s * (M3.TW / 2);
-      dk(D.wheels, cyl(M3.WR, M3.TW, 12, ax, M3.WR, wz, PI / 2), M3C.tyre);
-      dk(D.wheels, cyl(0.292, 0.022, 8, ax, M3.WR, zf + s * 0.004, PI / 2), M3C.tyreDk);
-      dk(D.wheels, cyl(0.252, 0.030, 10, ax, M3.WR, zf + s * 0.004, PI / 2), M3C.rimLip);
-      dk(D.wheels, cyl(0.234, 0.022, 10, ax, M3.WR, zf + s * 0.012, PI / 2), M3C.rim);
+    function sedanWheel(ax, s) {
+      const wz = s * SEDAN.WZ, zf = wz + s * (SEDAN.TW / 2);
+      dk(D.wheels, cyl(SEDAN.WR, SEDAN.TW, 12, ax, SEDAN.WR, wz, PI / 2), SEDANC.tyre);
+      dk(D.wheels, cyl(0.292, 0.022, 8, ax, SEDAN.WR, zf + s * 0.004, PI / 2), SEDANC.tyreDk);
+      dk(D.wheels, cyl(0.252, 0.030, 10, ax, SEDAN.WR, zf + s * 0.004, PI / 2), SEDANC.rimLip);
+      dk(D.wheels, cyl(0.234, 0.022, 10, ax, SEDAN.WR, zf + s * 0.012, PI / 2), SEDANC.rim);
       for (let k = 0; k < 5; k++) {
         const a = k * TAU / 5 + 0.31;
-        const bx0 = ax + Math.cos(a) * 0.150, by0 = M3.WR + Math.sin(a) * 0.150;
-        dk(D.wheels, bx(0.185, 0.060, 0.014, bx0, by0, zf + s * 0.024, 0, 0, a), M3C.blade);
+        const bx0 = ax + Math.cos(a) * 0.150, by0 = SEDAN.WR + Math.sin(a) * 0.150;
+        dk(D.wheels, bx(0.185, 0.060, 0.014, bx0, by0, zf + s * 0.024, 0, 0, a), SEDANC.blade);
       }
-      dk(D.wheels, cyl(0.062, 0.024, 6, ax, M3.WR, zf + s * 0.026, PI / 2), M3C.hubCap);
-      dk(D.wheels, cyl(0.030, 0.010, 6, ax, M3.WR, zf + s * 0.038, PI / 2), 0xb9bdc0);
-      dk(D.wheels, cyl(0.230, 0.028, 8, ax, M3.WR, wz - s * (M3.TW / 2 + 0.006), PI / 2), 0x1b1e21);
-      dk(D.wheels, cyl(0.195, 0.024, 8, ax, M3.WR, wz + s * 0.02, PI / 2), M3C.disc);
-      dk(D.wheels, bx(0.075, 0.150, 0.060, ax, M3.WR + 0.045, wz + s * 0.008), M3C.caliper);
+      dk(D.wheels, cyl(0.062, 0.024, 6, ax, SEDAN.WR, zf + s * 0.026, PI / 2), SEDANC.hubCap);
+      dk(D.wheels, cyl(0.030, 0.010, 6, ax, SEDAN.WR, zf + s * 0.038, PI / 2), 0xb9bdc0);
+      dk(D.wheels, cyl(0.230, 0.028, 8, ax, SEDAN.WR, wz - s * (SEDAN.TW / 2 + 0.006), PI / 2), 0x1b1e21);
+      dk(D.wheels, cyl(0.195, 0.024, 8, ax, SEDAN.WR, wz + s * 0.02, PI / 2), SEDANC.disc);
+      dk(D.wheels, bx(0.075, 0.150, 0.060, ax, SEDAN.WR + 0.045, wz + s * 0.008), SEDANC.caliper);
     }
-    for (const ax of [M3.FAX, M3.RAX]) for (const s of [1, -1]) m3Wheel(ax, s);
+    for (const ax of [SEDAN.FAX, SEDAN.RAX]) for (const s of [1, -1]) sedanWheel(ax, s);
 
     /* ---------------- trim (stage 9): swept lamps, rounded bumpers, badges ---------------- */
     // local basis helper: local +x = outward normal, +y = up, +z = across
@@ -1216,7 +1216,7 @@
       dk(D.trim, loftClosed([-0.94, -0.4, 0.2, 0.855], () => {
         const z1 = s * (0.925 * gySide(0.216) + 0.008), z2 = s * (0.925 * gySide(0.262) + 0.008), z3 = s * (0.925 * gySide(0.305) + 0.008);
         return [[z1, 0.216], [z2, 0.262], [z3, 0.305], [s * (0.925 * gySide(0.305) - 0.02), 0.305], [s * (0.925 * gySide(0.216) - 0.02), 0.216]];
-      }, (x, y, z) => [x, y, z], [0, 0, s]), M3C.trim);
+      }, (x, y, z) => [x, y, z], [0, 0, s]), SEDANC.trim);
     }
     // front lower intake (rounded lens slot on the curved fascia) + corner air curtains
     dk(D.trim, patchGeo(10, 3, (u, v) => {
@@ -1225,7 +1225,7 @@
       const zc = sv * 0.50;
       const yo = 0.490 + (v * 2 - 1) * 0.044 * k;
       return noseSurf(yo, zc, 0.006);
-    }, [1, -0.4, 0]), M3C.intake);
+    }, [1, -0.4, 0]), SEDANC.intake);
     // slim horizontal aero blade inside the intake
     dk(D.trim, patchGeo(7, 1, (u, v) => {
       const zc = -0.43 + 0.86 * u;
@@ -1275,7 +1275,7 @@
         return { p, n: nn, b };
       }
       // smoked-grey flush lens housing (wide, swept, upswept outer end)
-      dk(D.trim, sweptBand(P, N, (t) => lerp(0.090, 0.072, t), 0.020, { off: 0.003 }), M3C.lampLens);
+      dk(D.trim, sweptBand(P, N, (t) => lerp(0.090, 0.072, t), 0.020, { off: 0.003 }), SEDANC.lampLens);
       // bright white LED DRL blade hugging the upper / outer edge of the lens
       const samP = [], samN = [];
       for (let k = 0; k < 8; k++) {
@@ -1283,7 +1283,7 @@
         samP.push(vlerp(P[i], P[i + 1], f));
         samN.push(vnorm(vlerp(N[i], N[i + 1], f)));
       }
-      dk(D.trim, sweptBand(samP, samN, (t) => lerp(0.026, 0.020, t), 0.009, { lat: (t) => lerp(0.031, 0.024, t), off: 0.016 }), M3C.lampLed);
+      dk(D.trim, sweptBand(samP, samN, (t) => lerp(0.026, 0.020, t), 0.009, { lat: (t) => lerp(0.031, 0.024, t), off: 0.016 }), SEDANC.lampLed);
       // short vertical DRL hook at the upswept outer tip
       {
         const fr = frame(0.965);
@@ -1293,7 +1293,7 @@
           hp.push(vadd(vadd(fr.p, vmul(fr.n, 0.016)), vmul(fr.b, lat)));
           hn.push(fr.n);
         }
-        dk(D.trim, sweptBand(hp, hn, 0.016, 0.008), M3C.lampLed);
+        dk(D.trim, sweptBand(hp, hn, 0.016, 0.008), SEDANC.lampLed);
       }
       // two projector cells (bezel + bright lens) set low in the lens
       for (const t of [0.26, 0.50]) {
@@ -1305,36 +1305,28 @@
       }
     }
     for (const s of [1, -1]) buildHeadlamp(s);
-    // compact front / rear M3 + EV badges (chrome bars, flush to the surface)
-    function badgeBars(cy, cz, x, kind, scale, flip) {
+    // compact front / rear EV badges (chrome bars, flush to the surface)
+    function badgeBars(cy, cz, x, scale, flip) {
       const S = scale || 0.78;
-      const bars = kind === "M3" ? [
-        [0.016, 0.058, 0.0, -0.084], [0.016, 0.058, 0.0, -0.058], [0.016, 0.058, 0.0, -0.032],
-        [0.016, 0.014, 0.030, -0.058],
-        [0.042, 0.014, 0.020, 0.010], [0.042, 0.014, -0.004, 0.020], [0.042, 0.014, -0.028, 0.020],
-        [0.014, 0.024, 0.008, 0.043], [0.014, 0.024, -0.018, 0.043],
-      ] : [
+      const bars = [
         [0.016, 0.058, 0.0, -0.070],
         [0.044, 0.014, 0.022, -0.026], [0.044, 0.014, 0.0, -0.026], [0.044, 0.014, -0.022, -0.026],
         [0.012, 0.070, 0.0, 0.026], [0.012, 0.070, 0.0, 0.080],
       ];
       const sg = flip ? -1 : 1;
-      for (const b of bars) dk(D.trim, bx(0.010, b[1] * S, b[0] * S, x, cy + b[2] * S, cz + sg * b[3] * S), M3C.chrome);
-      if (kind === "EV") {
-        dk(D.trim, bx(0.010, 0.072 * S, 0.014 * S, x, cy + 0.010 * S, cz + sg * 0.042 * S, 0.62, 0, 0), M3C.chrome);
-        dk(D.trim, bx(0.010, 0.072 * S, 0.014 * S, x, cy + 0.010 * S, cz + sg * 0.072 * S, -0.62, 0, 0), M3C.chrome);
-      }
+      for (const b of bars) dk(D.trim, bx(0.010, b[1] * S, b[0] * S, x, cy + b[2] * S, cz + sg * b[3] * S), SEDANC.chrome);
+      dk(D.trim, bx(0.010, 0.072 * S, 0.014 * S, x, cy + 0.010 * S, cz + sg * 0.042 * S, 0.62, 0, 0), SEDANC.chrome);
+      dk(D.trim, bx(0.010, 0.072 * S, 0.014 * S, x, cy + 0.010 * S, cz + sg * 0.072 * S, -0.62, 0, 0), SEDANC.chrome);
     }
-    badgeBars(0.705, 0, 2.357, "M3", 0.72, true);
-    badgeBars(0.778, 0.36, -2.352, "M3", 0.70);
-    badgeBars(0.778, -0.36, -2.352, "EV", 0.70);
+    badgeBars(0.705, 0, 2.357, 0.72, true);
+    badgeBars(0.778, -0.36, -2.352, 0.70);
     // rear bumper: rounded plate recess, integrated diffuser + fins, reflectors
     dk(D.trim, patchGeo(4, 3, (u, v) => tailSurf(0.555 + 0.150 * v, -0.27 + 0.54 * u, 0.005), [-1, -0.3, 0]), 0x0b0d0f);
     dk(D.trim, patchGeo(8, 4, (u, v) => {
       const yo = 0.300 + 0.135 * v, zz = -0.70 + 1.40 * u;
       return tailSurf(yo, zz, 0.006);
-    }, [0, -0.75, -0.65]), M3C.diffuser);
-    for (const zf of [-0.36, 0, 0.36]) dk(D.trim, bx(0.14, 0.10, 0.028, -1.955, 0.298, zf), M3C.trim);
+    }, [0, -0.75, -0.65]), SEDANC.diffuser);
+    for (const zf of [-0.36, 0, 0.36]) dk(D.trim, bx(0.14, 0.10, 0.028, -1.955, 0.298, zf), SEDANC.trim);
     for (const s of [1, -1]) {
       const rp = tailSurf(0.50, s * 0.60, 0.006);
       const rn = surfNormal((yo, zz) => tailSurf(yo, zz, 0.006), 0.50, s * 0.60, 0.01, 0.02, [0, -0.6, s * 0.8]);
@@ -1355,26 +1347,26 @@
       const P = left.concat(half);
       const hint = (p) => [p[0] + 1.78, 0.10, p[2] * 1.30];
       const N = P.map((p) => vnorm(hint(p)));
-      dk(D.trim, sweptBand(P, N, 0.104, 0.032), M3C.lamp);
+      dk(D.trim, sweptBand(P, N, 0.104, 0.032), SEDANC.lamp);
       const LP = P.map((p, i) => vadd(p, vmul(N[i], 0.017)));
-      dk(D.trim, sweptBand(LP, N, 0.046, 0.014), M3C.tail);
+      dk(D.trim, sweptBand(LP, N, 0.046, 0.014), SEDANC.tail);
     })();
 
     /* ---------------- final torque (stage 10) ---------------- */
-    for (const ax of [M3.FAX, M3.RAX]) {
+    for (const ax of [SEDAN.FAX, SEDAN.RAX]) {
       for (const s of [1, -1]) {
-        const wz = s * M3.WZ, zf = wz + s * (M3.TW / 2);
+        const wz = s * SEDAN.WZ, zf = wz + s * (SEDAN.TW / 2);
         for (let k = 0; k < 5; k++) {
           const a = k * TAU / 5 + 0.31;
-          const lx = ax + Math.cos(a) * 0.098, ly = M3.WR + Math.sin(a) * 0.098;
+          const lx = ax + Math.cos(a) * 0.098, ly = SEDAN.WR + Math.sin(a) * 0.098;
           dk(D.torque2, bx(0.030, 0.030, 0.022, lx, ly, zf + s * 0.030), 0xb9bdc0);
-          if (k === 0) dk(D.torque2, bx(0.016, 0.036, 0.012, lx, ly, zf + s * 0.044, 0, 0, a), M3C.amber);
+          if (k === 0) dk(D.torque2, bx(0.016, 0.036, 0.012, lx, ly, zf + s * 0.044, 0, 0, a), SEDANC.amber);
         }
-        dk(D.torque2, bx(0.030, 0.012, 0.030, ax, M3.WR - 0.175, wz + s * 0.110), M3C.amber);
+        dk(D.torque2, bx(0.030, 0.012, 0.030, ax, SEDAN.WR - 0.175, wz + s * 0.110), SEDANC.amber);
       }
     }
     for (const p of [[1.30, 0.24, 0.60], [1.30, 0.24, -0.60], [-1.88, 0.26, 0.56], [-1.88, 0.26, -0.56], [-0.98, 0.26, 0.56], [-0.98, 0.26, -0.56]]) {
-      dk(D.torque2, bx(0.045, 0.016, 0.045, p[0], p[1], p[2]), M3C.amber);
+      dk(D.torque2, bx(0.045, 0.016, 0.045, p[0], p[1], p[2]), SEDANC.amber);
     }
 
     /* ---------------- inspect: wipers, plates, stickers (stage 11) ---------------- */
@@ -1386,11 +1378,11 @@
         pts.push(canPt(x, z, 0.011));
         nrm.push(canNormal(x, z));
       }
-      dk(D.inspect, sweptBand(pts, nrm, 0.016, 0.012), M3C.lamp);
+      dk(D.inspect, sweptBand(pts, nrm, 0.016, 0.012), SEDANC.lamp);
       const pm = pts[2];
       const arm = [pivot, pm];
       const an = arm.map(() => [0.62, 0.78, 0]);
-      dk(D.inspect, sweptBand(arm, an, 0.014, 0.012), M3C.lamp);
+      dk(D.inspect, sweptBand(arm, an, 0.014, 0.012), SEDANC.lamp);
     }
     wiper(0.02, 0.50, 0.805, [0.848, 1.040, 0.045]);
     wiper(-0.10, 0.30, 0.832, [0.862, 1.034, -0.055]);
@@ -1398,20 +1390,20 @@
     function plateAt(p, n, blueRight) {
       const base = vadd(p, vmul(n, 0.002));
       dk(D.inspect, placeBasis(bx(0.014, 0.135, 0.40, 0.007, 0, 0), base, n), 0x1b1e21);
-      dk(D.inspect, placeBasis(bx(0.012, 0.105, 0.34, 0.018, 0, 0), base, n), M3C.plate);
-      dk(D.inspect, placeBasis(bx(0.004, 0.024, 0.055, 0.026, 0.028, blueRight ? -0.14 : 0.14), base, n), M3C.plateBlue);
+      dk(D.inspect, placeBasis(bx(0.012, 0.105, 0.34, 0.018, 0, 0), base, n), SEDANC.plate);
+      dk(D.inspect, placeBasis(bx(0.004, 0.024, 0.055, 0.026, 0.028, blueRight ? -0.14 : 0.14), base, n), SEDANC.plateBlue);
       for (let k = 0; k < 4; k++) dk(D.inspect, placeBasis(bx(0.004, 0.032, 0.038, 0.026, 0.0, 0.085 - k * 0.056), base, n), 0x1c2023);
     }
     plateAt(noseSurf(0.585, 0, 0.004), surfNormal((yo, z) => noseSurf(yo, z, 0.004), 0.585, 0, 0.01, 0.02, [1, 0, 0]), false);
     plateAt(tailSurf(0.628, 0, 0.004), surfNormal((yo, z) => tailSurf(yo, z, 0.004), 0.628, 0, 0.01, 0.02, [-1, 0, 0]), true);
     // windshield VIN sticker + rear glass inspection sticker
-    canopyPatch(0.13, 0.10, 0.42, 0.30, 0.007, D.inspect, M3C.sticker, dk);
+    canopyPatch(0.13, 0.10, 0.42, 0.30, 0.007, D.inspect, SEDANC.sticker, dk);
     canopyPatch(0.10, 0.024, 0.42, 0.335, 0.011, D.inspect, 0x2b4f86, dk);
     canopyPatch(0.12, 0.085, -1.38, 0.26, 0.007, D.inspect, 0xd8d4c9, dk);
     canopyPatch(0.08, 0.020, -1.38, 0.285, 0.011, D.inspect, 0x3d6d82, dk);
 
     /* ---------------- charge port + EV charge indicator (stage 12) ---------------- */
-    // Model 3-style charge port on the left rear quarter: conforming housing,
+    // EV-style charge port on the left rear quarter: conforming housing,
     // green ring, contacts, opened paint flap, 3-bar SOC below.
     function sideFrame(x, y, s) {
       const p = sideW(x, y, s, 0);
@@ -1426,7 +1418,7 @@
       const p = fr.p, n = fr.n, tx = fr.tx, ty = fr.ty;
       dk(D.charge, placeGeo(new T.CylinderGeometry(0.062, 0.062, 0.030, 12), vadd(p, vmul(n, 0.012)), n, [0, 1, 0]), 0x0a0c0e);
       dk(D.charge, placeGeo(new T.CylinderGeometry(0.050, 0.050, 0.035, 12), vadd(p, vmul(n, 0.022)), n, [0, 1, 0]), 0x11161a);
-      dk(D.charge, placeGeo(new T.TorusGeometry(0.066, 0.0085, 4, 12), vadd(p, vmul(n, 0.028)), n, [0, 0, 1]), M3C.chargeLed);
+      dk(D.charge, placeGeo(new T.TorusGeometry(0.066, 0.0085, 4, 12), vadd(p, vmul(n, 0.028)), n, [0, 0, 1]), SEDANC.chargeLed);
       for (const [a, b] of [[0, 0.030], [-0.028, -0.016], [0.028, -0.016]]) {
         dk(D.charge, bx(0.022, 0.022, 0.018, 0, 0, 0), 0x9aa0a6);
         const g = D.charge.pop();
@@ -1439,7 +1431,7 @@
     pt(P.chargeFlap, bx(0.140, 0.115, 0.018, -1.820, 0.86, -0.900, 0, 0.95, 0));
     // three-bar state-of-charge indicator below the port (conforming to the quarter)
     dk(D.charge, patchGeo(4, 2, (u, v) => sideW(-1.975 + 0.20 * u, 0.712 + 0.052 * v, -1, 0.006), [0, 0, -1]), 0x0c0e10);
-    const socC = [M3C.chargeLed, M3C.chargeLed, M3C.amber];
+    const socC = [SEDANC.chargeLed, SEDANC.chargeLed, SEDANC.amber];
     for (let k = 0; k < 3; k++) {
       dk(D.charge, patchGeo(1, 1, (u, v) => sideW(-1.950 + k * 0.075 - 0.026 + 0.052 * u, 0.724 + 0.026 * v, -1, 0.011), [0, 0, -1]), socC[k]);
     }
@@ -1726,11 +1718,11 @@
   }
 
   /* ---------------------------------------------------------------
-     sign atlas — one texture / one material for all Model 3 2.0 signage
+     sign atlas — one texture / one material for all EV sedan 2.0 signage
      slots 0-12: station numbers + current 2.0 process names
-     13/14: MODEL 3 line A/B headers · 15: EOL · 16: overhead · 17: dispatch
+     13/14: EV SEDAN line A/B headers · 15: EOL · 16: overhead · 17: dispatch
      18: floor chevron · 19-29: station sub-process signs
-     30: charge check · 31: MODEL 3 product banner
+     30: charge check · 31: EV SEDAN product banner
      --------------------------------------------------------------- */
   const CELL_COLS = 4, CELL_ROWS = 8, CELL_W = 256, CELL_H = 128;
   function cellUV(i) {
@@ -1749,7 +1741,7 @@
         ctx.strokeRect(cx + 6, cy + 6, CELL_W - 12, CELL_H - 12);
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#ece7dd";
-        // auto-fit the title so long Model 3 labels never overflow the cell
+        // auto-fit the title so long EV sedan labels never overflow the cell
         let fs = big ? 46 : 32;
         ctx.font = "600 " + fs + "px 'Bahnschrift','Microsoft YaHei UI',sans-serif";
         while (fs > 18 && ctx.measureText(title).width > CELL_W - 30) {
@@ -1769,8 +1761,8 @@
         }
       }
       for (let i = 0; i < 13; i++) cell(i, (i < 9 ? "0" : "") + (i + 1), ST_EN[i], true);
-      cell(13, "MODEL 3 总装线 A", "FINAL ASSEMBLY A · AS-01 · Z06", true);
-      cell(14, "MODEL 3 总装线 B", "FINAL ASSEMBLY B · AS-02 · Z06", true);
+      cell(13, "纯电轿车总装线 A", "EV SEDAN · FINAL ASSEMBLY A · AS-01 · Z06", true);
+      cell(14, "纯电轿车总装线 B", "EV SEDAN · FINAL ASSEMBLY B · AS-02 · Z06", true);
       cell(15, "EOL 检测", "EOL TEST · EOL-01 · Z07", true);
       cell(16, "空中输送", "OVERHEAD CONVEYOR · OC-01", true);
       cell(17, "发运", "DISPATCH · Z07", true);
@@ -1794,7 +1786,7 @@
       cell(28, "物料超市", "SUPERMARKET", true);
       cell(29, "饰件", "TRIM · LAMPS · BADGES", true);
       cell(30, "充电检测", "CHARGE CHECK · EV", true);
-      cell(31, "MODEL 3", "纯电轿车 · EV SEDAN", true);
+      cell(31, "EV SEDAN", "纯电轿车 · DF-01 2.0", true);
     });
   }
 
@@ -1848,7 +1840,7 @@
     carDarkMat.roughness = 0.34;
     carDarkMat.metalness = 0.5;
     carDarkMat.envMapIntensity = 1.3;
-    // Shared hero-car kit: other modules (CHG-01 charge cars) reuse the Model 3
+    // Shared hero-car kit: other modules (CHG-01 charge cars) reuse the EV sedan
     // stage-13 paint/dark geometry + the matching vertex-colour material.
     window.DF_CAR = { stage: ASSET.car, darkMat: carDarkMat };
 
@@ -2063,7 +2055,7 @@
       atlasPlane(0.95, 0.48, x, 2.28, z + SIGN_OUT * 1.90, 3, 0, SIGN_YAW);
     }
 
-    /* island material supermarket — Model 3 pack modules, castings and kits */
+    /* island material supermarket — EV sedan pack modules, castings and kits */
     function eqRacks(x, z, side) {
       const ry = side < 0 ? 0 : PI;
       footing(x, z, 2.4, 1.0);
@@ -2181,7 +2173,7 @@
         B(0.04, 0.8, 0.04, rx + sx * 0.42, 0.42, rz + sz * 0.5, MAT.steel, { cast: false });
       }
       B(1.2, 0.05, 1.4, rx, 1.86, rz, MAT.pallet, { cast: false });
-      // dashboard carrier with the Model 3 landscape screen and wood strip
+      // dashboard carrier with the EV sedan landscape screen and wood strip
       B(1.14, 0.10, 0.46, x + 1.28, 0.52, z, MAT.pallet);
       for (const sx of [-1, 1]) B(0.06, 0.48, 0.06, x + 1.28 + sx * 0.48, 0.24, z, MAT.steel);
       B(1.06, 0.16, 0.42, x + 1.28, 0.66, z, MAT.machineDark);
@@ -2602,7 +2594,7 @@
       B(0.2, 0.2, 5.4, dz, 4.36, 12, MAT.steel);
       atlasPlane(2.6, 1.1, dz - 0.06, 3.74, 12, 17, 0, -PI / 2);
       B(0.05, 0.05, 5.0, dz, 4.22, 12, MAT.steelDark, { cast: false });
-      // Z07 staging-bay portal with the MODEL 3 product banner (west-facing)
+      // Z07 staging-bay portal with the EV SEDAN product banner (west-facing)
       const sx = 63.05;
       for (const s of [-1, 1]) {
         B(0.18, 4.3, 0.18, sx, 2.15, 20 + s * 1.45, MAT.steel);
@@ -2651,7 +2643,7 @@
         }
         for (let b = 0; b < 4; b++) B(0.44, 0.24, 0.5, x - 0.75 + b * 0.5, 1.55, 32.7, binMat(b + 1), { cast: false });
       }
-      // Model 3 product banner on the island spine (visible from the Z06 view)
+      // EV sedan product banner on the island spine (visible from the Z06 view)
       for (const sx of [-1.1, 1.1]) {
         B(0.12, 2.9, 0.12, 40.0 + sx, 1.45, 20.62, MAT.steel);
         B(0.32, 0.06, 0.32, 40.0 + sx, 0.03, 20.62, MAT.steelDark, { cast: false });
@@ -2659,7 +2651,7 @@
       B(2.5, 0.14, 0.14, 40.0, 2.95, 20.62, MAT.steel);
       atlasPlane(2.35, 1.02, 40.0, 2.38, 20.70, 31, 0, 0);
       B(2.2, 0.05, 0.05, 40.0, 1.84, 20.70, MAT.ledAmber, { cast: false });
-      // WIP bins near line starts (Model 3 kits + HV module crates)
+      // WIP bins near line starts (EV sedan kits + HV module crates)
       for (const p of [[19.6, 6.9], [19.6, 33.1], [60.8, 6.9]]) {
         B(0.8, 0.7, 0.7, p[0], 0.35, p[1], MAT.machineGrey);
         B(0.84, 0.08, 0.74, p[0], 0.74, p[1], MAT.yellow, { cast: false });
@@ -2699,7 +2691,7 @@
 
     /* =================================================================
        operators + beacon masts + staging
-       Model 3 line crew: 12 per line (body drop -> transfer), island
+       EV sedan line crew: 12 per line (body drop -> transfer), island
        material handlers and Z07 EOL / charge-check / staging crew.
        ================================================================= */
     const ops = [
@@ -2751,7 +2743,7 @@
     eqHVPrep(33.6, 8.6, -1);
     eqHVPrep(50.2, 8.6, -1);
 
-    // staging: 6 parked complete Model 3s + 1 loading-bay car with open doors.
+    // staging: 6 parked complete EV sedans + 1 loading-bay car with open doors.
     // The open car sits clear of the EOL lanes and the CHG-01 south strip.
     const staging = [
       { x: 65.2, z: 6.8, ry: 0.10, color: 1, open: false },
@@ -2830,8 +2822,8 @@
     mergeStatic(stat);
 
     /* =================================================================
-       KIT2 · close-distance hero detail (v3 · Model 3 2.0)
-       Everything below is additive: Model 3 station equipment (pack /
+       KIT2 · close-distance hero detail (v3 · EV sedan 2.0)
+       Everything below is additive: EV sedan station equipment (pack /
        drive lifts, closures, glass-roof suction, cabin, align targets),
        EOL and the overhead conveyor get high-detail attachments that are
        merged per material and visibility-switched by camera distance.
@@ -2913,16 +2905,16 @@
     }
 
     const closeA = KIT2.closeGroup(group, "assembly-close-AS-01", {
-      maxDist: 130, tags: ["Z06", "AS-01", "v3", "model3", "hero", "close"],
+      maxDist: 130, tags: ["Z06", "AS-01", "v3", "ev-sedan", "hero", "close"],
     });
     const closeB = KIT2.closeGroup(group, "assembly-close-AS-02", {
-      maxDist: 130, tags: ["Z06", "AS-02", "v3", "model3", "hero", "close"],
+      maxDist: 130, tags: ["Z06", "AS-02", "v3", "ev-sedan", "hero", "close"],
     });
     const closeOC = KIT2.closeGroup(group, "assembly-close-OC-01", {
-      maxDist: 120, tags: ["Z06", "OC-01", "v3", "model3", "hero", "close"],
+      maxDist: 120, tags: ["Z06", "OC-01", "v3", "ev-sedan", "hero", "close"],
     });
     const closeEOL = KIT2.closeGroup(group, "assembly-close-EOL-01", {
-      maxDist: 110, tags: ["Z07", "EOL-01", "v3", "model3", "hero", "close"],
+      maxDist: 110, tags: ["Z07", "EOL-01", "v3", "ev-sedan", "hero", "close"],
     });
 
     function stationHero(g, def, line) {
@@ -3319,12 +3311,12 @@
         for (let k = 0; k < 3; k++) hBox(closeEOL, 0.06, 0.05, 0.02, p[0] - 0.12 + k * 0.08, 1.34, p[1] - 0.17, k < 2 ? 0x8fe6b8 : 0xe2a92b);
       }
       // charging lead to the left-rear charge port of the staged car at (65.2, 6.8)
-      // (Model 3 charge port sits on the left rear quarter; car ry=0.10)
+      // (EV sedan charge port sits on the left rear quarter; car ry=0.10)
       hHose(closeEOL, [[63.80, 0.86, 5.13], [63.72, 0.56, 5.52], [63.48, 0.58, 5.92], [63.30, 0.84, 6.10]], 0.024, 0x181b1e);
       hBox(closeEOL, 0.12, 0.10, 0.07, 63.30, 0.86, 6.11, 0x8fe6b8);
       hBox(closeEOL, 0.13, 0.11, 0.022, 63.30, 0.86, 6.145, 0x101214);
       for (const c of [[65.2, 6.8, 0.10], [70.1, 6.7, 0.05], [66.0, 18.7, 0], [71.1, 18.7, 0], [66.0, 22.5, PI], [71.1, 22.5, PI]]) {
-        // wheel chocks at the Model 3 axles (+1.49 front / -1.385 rear, z +/-0.775)
+        // wheel chocks at the EV sedan axles (+1.49 front / -1.385 rear, z +/-0.775)
         for (const ax of [1.49, -1.385]) {
           for (const s of [-1, 1]) {
             const lx = ax + 0.50, lz = s * 1.00;
@@ -3440,10 +3432,10 @@
       j3.position.y = 1.3;
       const m1 = new T.Mesh(ASSET.robot.j1, matRobot);
       const m2 = new T.Mesh(ASSET.robot.j2, matRobot);
-      const m3 = new T.Mesh(ASSET.robot.j3, matRobot);
-      m1.castShadow = m2.castShadow = m3.castShadow = true;
-      m1.receiveShadow = m2.receiveShadow = m3.receiveShadow = true;
-      j1.add(m1); j2.add(m2); j3.add(m3);
+      const mesh3 = new T.Mesh(ASSET.robot.j3, matRobot);
+      m1.castShadow = m2.castShadow = mesh3.castShadow = true;
+      m1.receiveShadow = m2.receiveShadow = mesh3.receiveShadow = true;
+      j1.add(m1); j2.add(m2); j3.add(mesh3);
       j1.add(j2); j2.add(j3);
       root.add(j1);
       group.add(root);
@@ -3540,8 +3532,8 @@
     // ---- glow shimmer on the EOL floor (cheap, no sprites) ----
 
     /* ---- pick proxies (<= 8) ---- */
-    addPickProxy(group, { kind: "machine", id: "AS-01", title: "Model 3 总装线 A · FINAL ASSEMBLY A", zone: "Z06", anchor: { x: 40, y: 2.6, z: 12 } }, 44, 3.0, 4.6, 40, 1.7, 12);
-    addPickProxy(group, { kind: "machine", id: "AS-02", title: "Model 3 总装线 B · FINAL ASSEMBLY B", zone: "Z06", anchor: { x: 40, y: 2.6, z: 28 } }, 44, 3.0, 4.6, 40, 1.7, 28);
+    addPickProxy(group, { kind: "machine", id: "AS-01", title: "纯电轿车总装线 A · FINAL ASSEMBLY A", zone: "Z06", anchor: { x: 40, y: 2.6, z: 12 } }, 44, 3.0, 4.6, 40, 1.7, 12);
+    addPickProxy(group, { kind: "machine", id: "AS-02", title: "纯电轿车总装线 B · FINAL ASSEMBLY B", zone: "Z06", anchor: { x: 40, y: 2.6, z: 28 } }, 44, 3.0, 4.6, 40, 1.7, 28);
     addPickProxy(group, { kind: "machine", id: "OC-01", title: "空中输送链 · OVERHEAD CONVEYOR", zone: "Z06", anchor: { x: 40, y: 6.4, z: 9.7 } }, 41, 1.8, 2.6, 40.5, 6.2, 9.7);
     addPickProxy(group, { kind: "machine", id: "EOL-01", title: "下线检测光廊 · EOL LIGHT TUNNEL", zone: "Z07", anchor: { x: 66, y: 3.2, z: 12 } }, 7.2, 4.2, 24, 67.0, 2.1, 20);
     addPickProxy(group, { kind: "machine", id: "AS-RB1", title: "玻璃车顶机器人 · GLASS ROOF ROBOT", zone: "Z06", anchor: { x: ST_X[5], y: 2.2, z: 7.9 } }, 3.4, 3.6, 2.8, ST_X[5], 1.8, 7.9);
@@ -3550,8 +3542,8 @@
     /* =================================================================
        SIM registration
        ================================================================= */
-    const stA = SIM.registerStation({ id: "AS-01", zone: "Z06", name: "Model 3 总装线 A / MODEL 3 FINAL ASSEMBLY A", kind: "line", cycle: TAKT, beacon: beaconPos[0] });
-    const stB = SIM.registerStation({ id: "AS-02", zone: "Z06", name: "Model 3 总装线 B / MODEL 3 FINAL ASSEMBLY B", kind: "line", cycle: TAKT, beacon: beaconPos[1] });
+    const stA = SIM.registerStation({ id: "AS-01", zone: "Z06", name: "纯电轿车总装线 A / EV SEDAN FINAL ASSEMBLY A", kind: "line", cycle: TAKT, beacon: beaconPos[0] });
+    const stB = SIM.registerStation({ id: "AS-02", zone: "Z06", name: "纯电轿车总装线 B / EV SEDAN FINAL ASSEMBLY B", kind: "line", cycle: TAKT, beacon: beaconPos[1] });
     const stOC = SIM.registerStation({ id: "OC-01", zone: "Z06", name: "空中输送链 / OVERHEAD CONVEYOR", kind: "conveyor", cycle: 140, beacon: beaconPos[2] });
     const stEOL = SIM.registerStation({ id: "EOL-01", zone: "Z07", name: "下线检测光廊 / EOL LIGHT TUNNEL", kind: "test", cycle: TAKT, beacon: beaconPos[3] });
 
@@ -3560,13 +3552,13 @@
        ================================================================= */
     if (window.KIT2) {
       const modelParts = {
-        name: "MODEL 3 · pure-electric fastback sedan (unofficial study)",
+        name: "EV SEDAN · pure-electric fastback sedan (unofficial study)",
         length: 4.72, bodyLength: 4.72, width: 1.85, height: 1.44, wheelbase: 2.875,
         frontAxle: 1.49, rearAxle: -1.385, wheelRadius: 0.345, wheelWidth: 0.245,
         stageCount: 14, thresholds: 13,
         stageNames: CAR_STAGE_NAMES.slice(),
         paintColors: ["pearl white", "deep blue", "cool silver", "dark red", "graphite", "black"],
-        design: "rounded no-grille nose, curved hood with centre ridge, swept smoked-lens headlights with bright LED DRL + projector cells, black glass canopy + dark side glass (from stage 5), fastback C-pillar sail blending into the rear haunch, flush handles, slim mirrors, 19-inch aero wheels, wide through rear lamp with C-hooks wrapping the rear quarters, rounded bumper intake + corner air curtains, integrated rear diffuser, M3/EV badges, 15.4-inch centre screen",
+        design: "rounded no-grille nose, curved hood with centre ridge, swept smoked-lens headlights with bright LED DRL + projector cells, black glass canopy + dark side glass (from stage 5), fastback C-pillar sail blending into the rear haunch, flush handles, slim mirrors, 19-inch aero wheels, wide through rear lamp with C-hooks wrapping the rear quarters, rounded bumper intake + corner air curtains, integrated rear diffuser, EV badges, 15.4-inch centre screen",
         geometry: { stage13Triangles: 11740, bodyLength: 4.72, overallLength: 4.79, note: "overall length incl. lamp/plate protrusions; open-door bay car runs windows-down (side glass omitted)" },
       };
       const lineParts = (lineName, cg, li) => ({
@@ -3586,8 +3578,8 @@
         closeDetailMeta: { name: cg.name, maxDist: 130, tools: true, stationEquipment: 13 },
       });
       KIT2.registerModel({
-        id: "AS-01", zone: "Z06", title: "Model 3 总装线 A · MODEL 3 FINAL ASSEMBLY A", kind: "line",
-        stationIds: ["AS-01"], group: closeA, tags: ["assembly", "v3", "model3", "progressive", "close", "z06"],
+        id: "AS-01", zone: "Z06", title: "纯电轿车总装线 A · EV SEDAN FINAL ASSEMBLY A", kind: "line",
+        stationIds: ["AS-01"], group: closeA, tags: ["assembly", "v3", "ev-sedan", "progressive", "close", "z06"],
         parts: lineParts("AS-01", closeA, 0),
         anchors: {
           focus: { tx: 39.35, ty: 2.0, tz: 12, azim: -0.82, elev: 0.26, dist: 22, fov: 34 },
@@ -3602,8 +3594,8 @@
         },
       });
       KIT2.registerModel({
-        id: "AS-02", zone: "Z06", title: "Model 3 总装线 B · MODEL 3 FINAL ASSEMBLY B", kind: "line",
-        stationIds: ["AS-02"], group: closeB, tags: ["assembly", "v3", "model3", "progressive", "close", "z06"],
+        id: "AS-02", zone: "Z06", title: "纯电轿车总装线 B · EV SEDAN FINAL ASSEMBLY B", kind: "line",
+        stationIds: ["AS-02"], group: closeB, tags: ["assembly", "v3", "ev-sedan", "progressive", "close", "z06"],
         parts: lineParts("AS-02", closeB, 1),
         anchors: {
           focus: { tx: 39.35, ty: 2.0, tz: 28, azim: -2.25, elev: 0.30, dist: 22, fov: 34 },
@@ -3615,10 +3607,10 @@
         },
       });
       KIT2.registerModel({
-        id: "OC-01", zone: "Z06", title: "空中输送链 · MODEL 3 OVERHEAD CONVEYOR", kind: "conveyor",
-        stationIds: ["OC-01"], group: closeOC, tags: ["assembly", "v3", "model3", "close", "z06"],
+        id: "OC-01", zone: "Z06", title: "空中输送链 · EV SEDAN OVERHEAD CONVEYOR", kind: "conveyor",
+        stationIds: ["OC-01"], group: closeOC, tags: ["assembly", "v3", "ev-sedan", "close", "z06"],
         parts: {
-          carriers: { door: 6, shell: 3, loop: OC_LOOP, payload: "Model 3 doors, hood, trunk lid, glass roof cassettes" },
+          carriers: { door: 6, shell: 3, loop: OC_LOOP, payload: "EV sedan doors, hood, trunk lid, glass roof cassettes" },
           doorCarriers: doorCarriers, shellCarriers: shellCarriers,
           tracks: 2, drive: "Z06 overhead transfer from paint bridge", closeDetail: closeOC,
           closeDetailMeta: { name: closeOC.name, maxDist: 120 },
@@ -3629,7 +3621,7 @@
       });
       KIT2.registerModel({
         id: "EOL-01", zone: "Z07", title: "下线检测光廊 · EOL LIGHT TUNNEL · Z07", kind: "test",
-        stationIds: ["EOL-01"], group: closeEOL, tags: ["assembly", "v3", "model3", "eol", "chargeCheck", "close", "z07"],
+        stationIds: ["EOL-01"], group: closeEOL, tags: ["assembly", "v3", "ev-sedan", "eol", "chargeCheck", "close", "z07"],
         parts: {
           model: modelParts,
           tunnels: [12, 28], alignmentTargets: 12, chargeCheckPosts: 3, finishedCars: 6, openDoorCar: 1,
@@ -3639,7 +3631,7 @@
         },
         anchors: {
           // focus looks east along the z=12 EOL light tunnel: header sign, tunnel,
-          // MODEL 3 staging portal, staged cars and dispatch portal in one frame
+          // EV SEDAN staging portal, staged cars and dispatch portal in one frame
           focus: { tx: 66.6, ty: 2.4, tz: 12.0, azim: -1.40, elev: 0.30, dist: 22, fov: 36 },
           tunnelA: { tx: 66.7, ty: 2.3, tz: 12.0, azim: -1.40, elev: 0.18, dist: 17, fov: 38 },
           tunnelB: { tx: 66.7, ty: 2.3, tz: 28.0, azim: -1.95, elev: 0.18, dist: 17, fov: 38 },

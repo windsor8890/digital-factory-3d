@@ -19,7 +19,7 @@
    Z07 (x 62..76, z 4..36): CHG-01 超充测试 / DC FAST CHARGE TEST.
      A charging island (z 32.55..33.75, x 62.35..73.65) with 3 DC fast-charge
      posts + test console, two parallel stalls along the south wall
-     (z 33.85..36.0) with two Model-3-class charging cars, cables, solar
+     (z 33.85..36.0) with two EV sedan charging cars, cables, solar
      canopy and signage.  It sits entirely south of EOL tunnel B (z <= 30.8)
      and west of the outbound loading ramp + hazard pad (x 71.05..73.65,
      z 28.4..33.8), so the EOL lanes, dock lanes and dispatch paths stay clear.
@@ -81,7 +81,7 @@
   const N_LIGHTS = BEACONS.length + CHG_LIGHTS.length;
 
   /* ---------------------------------------------------------------
-     CHG-01 charging cars reuse the assembly Model-3 stage-13 hero car
+     CHG-01 charging cars reuse the assembly EV-sedan stage-13 hero car
      when available (boot order: buildAssembly → buildEV; assembly exposes
      window.DF_CAR = { stage: { paint, dark }, darkMat }).  The charge-port
      pose below is measured from the assembly car's left-rear port
@@ -636,9 +636,9 @@
   }
 
   /* ===============================================================
-     CHG-01 charging car — procedural Model-3-class fastback (FALLBACK)
+     CHG-01 charging car — procedural EV-sedan fastback (FALLBACK)
      Used only when the assembly hero car (window.DF_CAR) is unavailable;
-     in normal 3.0 boot the CHG cars reuse assembly's stage-13 Model 3.
+     in normal boot the CHG cars reuse assembly's stage-13 EV sedan.
      ---------------------------------------------------------------
      A smooth lofted body shell (superellipse sections swept along x),
      a lofted dark glasshouse, body-colour roof rails + C-pillar sails,
@@ -975,7 +975,7 @@
     return pts;
   }
 
-  /* Model-3-class fastback for the CHG stalls: paint geos + dark vertex-coloured geo */
+  /* EV-sedan fastback for the CHG stalls: paint geos + dark vertex-coloured geo */
   function buildChgCarGeos() {
     const P = [], D = [];
 
@@ -2197,7 +2197,7 @@
     sv.b(0.09, 0.09, 0.06, 72.60, 1.16, 33.26, C.green);
 
     /* ---- two charging cars, nose east, port on the north side ----
-       Reuse the assembly stage-13 Model 3 hero car when present so CHG matches
+       Reuse the assembly stage-13 EV sedan hero car when present so CHG matches
        the assembly / EOL fleet exactly; otherwise fall back to the EV-built car
        (CTX.carGeos, built by buildChgCarGeos). Position/colour stay unchanged. */
     const carPaintGeo = hero ? hero.stage.paint : CTX.carGeos.paint;
@@ -3237,7 +3237,7 @@
         parts: {
           bay: "south strip of Z07, clear of EOL tunnel B (z≤30.8) and the outbound loading ramp",
           posts: { count: 3, kW: 250, standard: "CCS2", x: CHG.posts.slice(), z: CHG.postZ },
-          stalls: { count: 2, x: [CHG.stallX0, CHG.stallX1], z: [CHG.stallZ0, CHG.stallZ1], cars: CHG.cars.map((c) => c.x), carModel: "assembly Model-3 stage-13 hero car (window.DF_CAR); EV fallback car if assembly absent" },
+          stalls: { count: 2, x: [CHG.stallX0, CHG.stallX1], z: [CHG.stallZ0, CHG.stallZ1], cars: CHG.cars.map((c) => c.x), carModel: "assembly EV-sedan stage-13 hero car (window.DF_CAR); EV fallback car if assembly absent" },
           console: "charging test console + angled HMI", cables: 3, connectors: 3,
           canopy: "solar canopy 11.8 × 3.3 m with LED strips + gutter",
           signs: ["CHG-01 north fascia", "Z07 west fascia", "CHG-01 floor strip", "DC FAST CHARGE 250 kW"],

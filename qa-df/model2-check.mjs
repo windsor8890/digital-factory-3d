@@ -30,7 +30,7 @@ const arg = (name, fallback) => {
   const hit = args.find((a) => a.startsWith("--" + name + "="));
   return hit ? hit.slice(name.length + 3) : fallback;
 };
-/* Current 2.0 (Model 3 revision) moved the live artifact to digital-factory-3d.html. This legacy
+/* Current 2.0 (EV sedan revision) moved the live artifact to digital-factory-3d.html. This legacy
    check now defaults to the archived 2.0 page in exports/. */
 const FILE = arg("file", "exports/DF-01-2.0-digital-factory.html");
 const SCREENS = arg("screens", "1") !== "0";

@@ -374,8 +374,8 @@
     ["D1", "CELL MATERIAL IN"], ["D2", "CELL MATERIAL IN"], ["D3", "CELL MATERIAL IN"],
     ["D4", "EOL/CHG OUT 01"], ["D5", "EOL/CHG OUT 02"],
     ["Z01", "CELL STORE"], ["Z07", "DISPATCH"], ["GATE 1", "EAST YARD · Z07"],
-    ["CHARGE", "CELL KIT AGV"], ["DF-01 2.0", "MODEL 3 EV"], ["EV CELL", "Z01 · CELL MODULE"],
-    ["GIGA CAST", "AL · MODEL 3"], ["STAMPED", "BODY PANEL"],
+    ["CHARGE", "CELL KIT AGV"], ["DF-01 2.0", "EV SEDAN"], ["EV CELL", "Z01 · CELL MODULE"],
+    ["GIGA CAST", "AL · EV SEDAN"], ["STAMPED", "BODY PANEL"],
   ];
 
   function labelMat() {
@@ -2378,7 +2378,7 @@
      2.0 CLOSE GROUPS — moving plant
      ========================================================== */
   function buildCraneClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-cranes", 100, ["z01", "cell-store", "crane", "energy-chain", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-cranes", 100, ["z01", "cell-store", "crane", "energy-chain", "ev-sedan"]);
     g.position.x = AISLE_X[1];
     S.craneMesh.closeBridge = addInstancedDetail(g, craneBridgeDetailGeo(), vcDetailMat(), 3, "lg-close-crane-mast");
     S.craneMesh.closeCarriage = addInstancedDetail(g, craneCarriageDetailGeo(), vcDetailMat(), 3, "lg-close-crane-carriage");
@@ -2388,14 +2388,14 @@
   }
 
   function buildAgvClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-agv-fleet", 170, ["z01", "cell-store", "agv", "sensors", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-agv-fleet", 170, ["z01", "cell-store", "agv", "sensors", "ev-sedan"]);
     S.agvMesh.close = addInstancedDetail(g, agvDetailGeo(), vcDetailMat(), 4, "lg-close-agv-body");
     S.close.agv = g;
     mergeStatic(g);
   }
 
   function buildForkliftClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-forklift-fleet", 170, ["z01", "cell-store", "forklift", "sensors", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-forklift-fleet", 170, ["z01", "cell-store", "forklift", "sensors", "ev-sedan"]);
     S.forkMesh.closeBody = addInstancedDetail(g, forkliftDetailGeo(), vcDetailMat(), 2, "lg-close-forklift-body");
     S.forkMesh.closeFork = addInstancedDetail(g, forkliftForkDetailGeo(), vcDetailMat(), 2, "lg-close-forklift-fork");
     S.close.forklift = g;
@@ -2406,7 +2406,7 @@
      3.0 CLOSE GROUP — racking + EV material loads
      ========================================================== */
   function buildRackClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-racks", 100, ["z01", "cell-store", "racking", "loads", "cell-module", "casting", "stamped", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-racks", 100, ["z01", "cell-store", "racking", "loads", "cell-module", "casting", "stamped", "ev-sedan"]);
     S.close.racks = g;
     const vc = [], labels = [];
     const dr = mulberry32(20261104 + 4501);
@@ -2604,9 +2604,9 @@
 
   function buildDocksClose(parent) {
     S.close.dockIn = buildDockClose(parent, "lg-close-dock-in", WEST.wallIn, WEST.wallOut, 1,
-      AX.inboundDocks, 12, 95, ["z01", "cell-store", "dock", "doors", "inbound", "model3"]);
+      AX.inboundDocks, 12, 95, ["z01", "cell-store", "dock", "doors", "inbound", "ev-sedan"]);
     S.close.dockOut = buildDockClose(parent, "lg-close-dock-out", EAST.wallIn, EAST.wallOut, -1,
-      AX.outboundDocks, 15, 95, ["z07", "dock", "doors", "outbound", "eol", "EOL-01", "chg", "CHG-01", "handoff", "model3"]);
+      AX.outboundDocks, 15, 95, ["z07", "dock", "doors", "outbound", "eol", "EOL-01", "chg", "CHG-01", "handoff", "ev-sedan"]);
   }
 
   /* ==========================================================
@@ -2750,8 +2750,8 @@
   }
 
   function buildTruckClose(parent) {
-    const west = detailCloseGroup(parent, "lg-close-trucks-west", 108, ["z01", "trucks", "trailers", "tractors", "inbound", "model3"]);
-    const east = detailCloseGroup(parent, "lg-close-trucks-east", 108, ["z07", "trucks", "trailers", "tractors", "outbound", "model3"]);
+    const west = detailCloseGroup(parent, "lg-close-trucks-west", 108, ["z01", "trucks", "trailers", "tractors", "inbound", "ev-sedan"]);
+    const east = detailCloseGroup(parent, "lg-close-trucks-east", 108, ["z07", "trucks", "trailers", "tractors", "outbound", "ev-sedan"]);
     S.close.trucksWest = west;
     S.close.trucksEast = east;
     const flush = (cluster, x, z, rotY, vc) => {
@@ -2783,7 +2783,7 @@
      2.0 CLOSE GROUP — AGV charging bay
      ========================================================== */
   function buildAgvBayClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-agv-bay", 78, ["z01", "cell-store", "agv", "charging", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-agv-bay", 78, ["z01", "cell-store", "agv", "charging", "ev-sedan"]);
     S.close.agvBay = g;
     const vc = [], labels = [];
     const bx = CHARGE_BAY.x, bz = CHARGE_BAY.z;
@@ -2873,7 +2873,7 @@
   }
 
   function buildYardClose(parent) {
-    const g = detailCloseGroup(parent, "lg-close-yard", 95, ["z07", "yard", "gate", "dispatch", "model3"]);
+    const g = detailCloseGroup(parent, "lg-close-yard", 95, ["z07", "yard", "gate", "dispatch", "ev-sedan"]);
     S.close.yard = g;
     const gx = 103.0;
 
@@ -3246,7 +3246,7 @@
           craneDetailFork: S.craneMesh.closeFork,
         },
         anchors: { focus: focus[i] },
-        tags: ["logistics", "z01", "cell-store", "stacker-crane", "crane", "model3"],
+        tags: ["logistics", "z01", "cell-store", "stacker-crane", "crane", "ev-sedan"],
       });
     }
     K.registerModel({
@@ -3260,7 +3260,7 @@
       anchors: {
         focus: { tx: WEST.wallOut - 0.75, ty: 2.8, tz: 0.0, azim: -1.05, elev: 0.27, dist: 25, fov: 38 },
       },
-      tags: ["logistics", "z01", "cell-store", "dock", "doors", "inbound", "model3"],
+      tags: ["logistics", "z01", "cell-store", "dock", "doors", "inbound", "ev-sedan"],
     });
     K.registerModel({
       id: "AGV-01", zone: "Z01", title: S.stations.agv.name, kind: "agv", stationIds: ["AGV-01"],
@@ -3274,7 +3274,7 @@
       anchors: {
         focus: { tx: CHARGE_BAY.x, ty: 1.20, tz: CHARGE_BAY.z, azim: 1.47, elev: 0.30, dist: 19, fov: 42 },
       },
-      tags: ["logistics", "z01", "cell-store", "agv", "charging", "cell-kit", "model3"],
+      tags: ["logistics", "z01", "cell-store", "agv", "charging", "cell-kit", "ev-sedan"],
     });
     K.registerModel({
       id: "DOCK-OUT", zone: "Z07", title: S.stations.dockOut.name, kind: "dock", stationIds: ["DOCK-OUT"],
@@ -3286,7 +3286,7 @@
       anchors: {
         focus: { tx: EAST.wallOut + 0.75, ty: 2.8, tz: 20.0, azim: 1.05, elev: 0.27, dist: 25, fov: 38 },
       },
-      tags: ["logistics", "z07", "dock", "doors", "dispatch", "eol", "EOL-01", "chg", "CHG-01", "handoff", "model3"],
+      tags: ["logistics", "z07", "dock", "doors", "dispatch", "eol", "EOL-01", "chg", "CHG-01", "handoff", "ev-sedan"],
     });
   }
 

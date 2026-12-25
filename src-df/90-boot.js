@@ -239,7 +239,7 @@ window.APP = APP;
       ["buildProcess", "工艺产线"],
       ["buildLogistics", "物流系统"],
       ["buildAssembly", "总装线"],
-      /* Assembly builds the shared Model 3 car kit; EV (CHG-01) reuses
+      /* Assembly builds the shared EV sedan car kit; CHG-01 reuses
          its stage-13 car geometry via window.DF_CAR for a consistent fleet. */
       ["buildEV", "电池电驱与超充"],
       ["buildData", "数据层"],
@@ -487,7 +487,7 @@ window.APP = APP;
     }
   }
 
-  /* Complete-building mode (build-model 2.0, Model 3 revision). 2.0 opens on the new
+  /* Complete-building mode (build-model 2.0, EV sedan revision). 2.0 opens on the new
      cutaway factory; the complete building is the second view. Entering
      the shell closes interior UI state and parks the camera outside;
      leaving restores the previous cutaway pose, labels and data state. */
@@ -1261,7 +1261,7 @@ window.APP = APP;
     if (Q.sim !== undefined && SIM.speed !== parseFloat(Q.sim)) SIM.speed = parseFloat(Q.sim);
     if (ui.rates) ui.rates.querySelectorAll("button").forEach((b) => b.classList.toggle("on", parseFloat(b.dataset.rate) === SIM.speed));
     /* 2.0 opens on the new cutaway factory so the new process/layout and
-       Model 3 line are visible immediately. `shell=full` is the explicit
+       EV sedan line are visible immediately. `shell=full` is the explicit
        route to the complete shell; `shell=cutaway` forces the interior. */
     const shellIntent = Q.shell === "full" || Q.shell === "cutaway" ? Q.shell : null;
     const startShell = shellIntent || "cutaway";

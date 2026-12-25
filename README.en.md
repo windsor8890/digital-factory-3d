@@ -1,24 +1,24 @@
-# DF-01 Digital Factory 2.0 · Model 3 Giga Factory
+# DF-01 Digital Factory 2.0 · EV Sedan Factory
 
 [简体中文](README.md) · [English](README.en.md)
 
-A single-file, offline 3D digital-factory twin: the product is a **Model 3-class pure-electric fastback sedan**, and the plant is laid out as an EV-native process with **7 production zones and 25 simulated stations** — cell & material store → giga casting & stamping → body-in-white → paint → structural battery & drive unit → Model 3 final assembly → EOL, fast-charge & dispatch. The cutaway overview is the default entry; the complete shell and older archive are kept too (see [`exports/README.md`](exports/README.md)).
+A single-file, offline 3D digital-factory twin: the product is a **pure-electric fastback sedan**, and the plant is laid out as an EV-native process with **7 production zones and 25 simulated stations** — cell & material store → giga casting & stamping → body-in-white → paint → structural battery & drive unit → EV sedan final assembly → EOL, fast-charge & dispatch. The cutaway overview is the default entry; the complete shell and older archive are kept too (see [`exports/README.md`](exports/README.md)).
 
 **▶ Open [`digital-factory-3d.html`](digital-factory-3d.html)** — double-click to run (Chrome / Edge, no network required).
 
-> **Current screenshots (1080p)**: [overview](exports/DF-01-2.0-overview.png) · [giga casting](exports/DF-01-2.0-giga-casting.png) · [battery & drive](exports/DF-01-2.0-battery-drive.png) · [final assembly](exports/DF-01-2.0-assembly.png) · [EOL & charging](exports/DF-01-2.0-eol-charging.png) · [Model 3 close-up](exports/DF-01-2.0-model3-closeup.png) · [front](exports/DF-01-2.0-model3-front.png) · [rear](exports/DF-01-2.0-model3-rear.png) · [side](exports/DF-01-2.0-model3-side.png) · [front/rear refinement before-after](exports/DF-01-2.0-model3-refine-before-after.png) · [CHG cars before-after](exports/DF-01-2.0-chg-refine-before-after.png) · [complete shell](exports/DF-01-2.0-full-shell.png)
+> **Current screenshots (1080p)**: [overview](exports/DF-01-2.0-overview.png) · [giga casting](exports/DF-01-2.0-giga-casting.png) · [battery & drive](exports/DF-01-2.0-battery-drive.png) · [final assembly](exports/DF-01-2.0-assembly.png) · [EOL & charging](exports/DF-01-2.0-eol-charging.png) · [EV sedan close-up](exports/DF-01-2.0-ev-sedan-closeup.png) · [front](exports/DF-01-2.0-ev-sedan-front.png) · [rear](exports/DF-01-2.0-ev-sedan-rear.png) · [side](exports/DF-01-2.0-ev-sedan-side.png) · [complete shell](exports/DF-01-2.0-full-shell.png)
 
 > **Older 2.0 archive (pre-upgrade general EV factory)**: [single-file page](exports/DF-01-2.0-digital-factory.html) · [poster](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg) · [tour frame](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg); full list and video notes are in [`exports/README.md`](exports/README.md).
 
-## Current version (Model 3 Giga Factory)
+## Current version (EV Sedan Factory)
 
-### Product: a Model 3-class EV sedan
+### Product: an EV sedan
 
 - New body built from scratch: 4.72 × 1.85 × 1.44 m, 2.875 m wheelbase; closed grille-less nose, slim lamps, one continuous black-glass canopy, fastback tail, through rear lamp bar, low-drag 19" wheels and a left-rear charge port.
 - **Front/rear styling**: rounded closed nose with a sculpted curved hood (centre spine + fender shoulders), swept-back smoked headlamps with white DRL + projector lenses, wide slim lower intake with a horizontal blade + dark air curtains; rounded fastback tail with a short ducktail, curved trunk lid, thicker through red bar + wrap-around C-hook tail lamps, rounded bumper/diffuser/plate recess/reflectors. Complete cars get dark side glass from stage 5; the open-door display car and early stages still show the cabin.
 - Visible EV hardware: structural cell-to-pack battery, rear drive unit, orange HV harness, charge port and SOC bars, minimalist cabin and 15.4" centre screen.
 - 16 moving line cars + 7 static cars; every car stays at 2 meshes (paint + dark), with shared pre-merged stage geometry.
-- A design reference only — no official Tesla logos; body/badges/signage use `MODEL 3` / `GIGA FACTORY` / `M3`.
+- An unofficial EV sedan design study; body/badges/signage use `EV SEDAN` / `GIGA FACTORY`.
 
 ### Process & layout: 7 production zones
 
@@ -27,9 +27,9 @@ A single-file, offline 3D digital-factory twin: the product is a **Model 3-class
 | Z01 | CELL & MATERIAL STORE | Cell-module aisle A, casting aisle B, stamped-part aisle C; ASRS-01..03, DOCK-IN, AGV-01; cell stillages and a cross-AGV cell-kit transfer gantry feeding Z05 |
 | Z02 | GIGA CASTING & STAMPING | GP-01 rear giga casting, GP-02 front casting, ST-01 compact stamping line, XF-01 casting transfer/trim; old PR-01..04 press line retired |
 | Z03 | BODY-IN-WHITE | WB-01..04; rounded weld robots, casting locators, FRONT/REAR/STAMP signs and follow-through castings |
-| Z04 | PAINT SHOP | PT-01, OV-01; paint booths/robots/oven, Model 3 paint signage |
+| Z04 | PAINT SHOP | PT-01, OV-01; paint booths/robots/oven, EV sedan paint signage |
 | Z05 | BATTERY & DRIVE UNIT (new centre zone) | BP-01 cell stacking, BP-02 structural pack, BP-03 pack test, DU-01 drive unit; pack/drive handoff carts to final assembly |
-| Z06 | FINAL ASSEMBLY | AS-01 / AS-02 Model 3 lines, OC-01 overhead conveyor; 13 station types across two skillet lines |
+| Z06 | FINAL ASSEMBLY | AS-01 / AS-02 EV sedan lines, OC-01 overhead conveyor; 13 station types across two skillet lines |
 | Z07 | EOL, CHARGE & DISPATCH | EOL-01 light tunnel, CHG-01 DC fast-charge test (3 × 250 kW posts + 2 charging cars + PV canopy), DOCK-OUT outbound docks |
 | Z08 | SUPPORT (hidden) | Control room / LV / maintenance; excluded from the HUD zone rail, energy bars and production stats |
 
@@ -85,9 +85,9 @@ A single-file, offline 3D digital-factory twin: the product is a **Model 3-class
 
 </details>
 - Process chain: cells/materials → giga casting + stamping → BIW → paint → structural pack/drive unit → assembly → EOL/fast charge → dispatch.
-- The east staff car park adds 4 outdoor supercharging/delivery bays under the PV canopy plus a `MODEL 3` product sign, echoing indoor CHG-01.
+- The east staff car park adds 4 outdoor supercharging/delivery bays under the PV canopy plus an `EV SEDAN` product sign, echoing indoor CHG-01.
 
-### Model 3 assembly: 14 progressive stages
+### EV sedan assembly: 14 progressive stages
 
 `BIW SHELL → STRUCTURAL PACK → DRIVE UNIT → TORQUE → CLOSURES → GLASS ROOF → INTERIOR → FLUID FILL → WHEELS → TRIM → TORQUE → INSPECT → CHARGE → COMPLETE`
 
@@ -95,10 +95,10 @@ Each stage maps to one station cell; 16 line cars progress by threshold. Complet
 
 ### HUD, views & default entry
 
-- **Opens on the cutaway overview**: the layout, Z05 battery/drive line and Model 3 assembly are visible immediately. `S`, the “完整” button or `?shell=full` opens the complete shell; `?shell=cutaway` forces the interior.
+- **Opens on the cutaway overview**: the layout, Z05 battery/drive line and EV sedan assembly are visible immediately. `S`, the “完整” button or `?shell=full` opens the complete shell; `?shell=cutaway` forces the interior.
 - **The label layer is now opt-in**: off by default for clean framing; `L`, the “标签” button or `?labels=1` turns it on. The data layer stays on by default.
 - 7-row zone rail, 7 energy bars, 8 dock views (overview + Z01..Z07) and keys `1–7` follow the 7-zone layout.
-- The complete shell, tower, sawtooth roof, operations centre, front yard and main equipment remain; facades, interior walls, floor stencils, product signs and the outdoor supercharging area are Model 3 themed.
+- The complete shell, tower, sawtooth roof, operations centre, front yard and main equipment remain; facades, interior walls, floor stencils, product signs and the outdoor supercharging area are EV sedan themed.
 - The tour is 10 continuous shots, about 98 s, looping seamlessly (overview → Z01 → Z02 → Z03 → Z04 → Z05 → Z06 → Z07 → pull-up → overview).
 
 ## Preserved capabilities
@@ -127,20 +127,20 @@ node build-df.js
 ## Verification
 
 ```bash
-node qa-df/model3-check.mjs --gpu=1 --screens=1
+node qa-df/ev-sedan-check.mjs --gpu=1 --screens=1
 ```
 
 Integrated check (1440×900, headless Chrome; `--gpu=1` uses hardware ANGLE, default SwiftShader, offline; `--screens=0` runs assertions only):
 
 - **37 / 37 checks pass**
 - 7 production zones, 25 stations, 26 semantic models, 34 close groups; `GP-01/02`, `ST-01`, `XF-01`, `BP-01..03`, `DU-01`, `CHG-01` are in the right zones and the old `PR-01..04` are gone
-- 16 line cars, **2 meshes each**, 14 Model 3 stages; all 25 stations have `anchors.focus`
+- 16 line cars, **2 meshes each**, 14 assembly stages; all 25 stations have `anchors.focus`
 - Default entry is the 2.0 cutaway with labels off and data on; `?shell=full`, `S` toggle/restore, `?labels=1` and the `?station=AS-01` deep link all work
 - No console errors, no NaN geometry warnings, no uncaught exceptions, no external requests
-- Reference metrics (1440×900 / offline / hardware ANGLE): cutaway overview about 399 draw calls / 0.97M triangles / 86 programs / 60 fps; complete shell about 431 draw calls / 1.01M triangles / 81 programs; complete car stage 13 about 11.75k tris; single file about 1.76 MB
-- Screenshots/report: `qa-df/model3-overview.png`, `model3-full-shell.png`, `model3-landing.png`, `model3-labels.png`, `model3-assembly.png`, `model3-close-as01.png` and `qa-df/model3-report.json`; front/rear refinement comparison: `exports/DF-01-2.0-model3-refine-before-after.png`
+- Reference metrics (1440×900 / offline / hardware ANGLE): cutaway overview about 399 draw calls / 0.97M triangles / 86 programs / 60 fps; complete shell about 431 draw calls / 1.01M triangles / 81 programs; complete car stage 13 about 11.75k tris; single file about 1.77 MB
+- Screenshots/report: `qa-df/ev-sedan-overview.png`, `ev-sedan-full-shell.png`, `ev-sedan-landing.png`, `ev-sedan-labels.png`, `ev-sedan-assembly.png`, `ev-sedan-close-as01.png` and `qa-df/ev-sedan-report.json`
 
-> Telemetry is illustrative (DEMO TELEMETRY); the build remains offline and procedural. The Model 3 reference is a design study, not an official Tesla product page.
+> Telemetry is illustrative (DEMO TELEMETRY); the build remains offline and procedural. This is an unofficial EV sedan concept study, not affiliated with any automaker.
 
 ## Repository layout
 

@@ -21,9 +21,9 @@ Works from `file://`, no network, no runtime build step. three.js r160 is inline
 > `shell=full` is explicit. Where this 1.0 contract and that addendum differ,
 > the addendum wins.
 
-> **Current 2.0 (Model 3 revision).** The current release is versioned 2.0;
+> **Current 2.0 (EV sedan revision).** The current release is versioned 2.0;
 > the pre-upgrade release used the same version number and is kept as a
-> historical 2.0 record. DF-01 2.0 is a Model 3-class pure-electric factory:
+> historical 2.0 record. DF-01 2.0 is a pure-electric sedan factory:
 > 7 production zones (cell/material store, giga casting + stamping, BIW,
 > paint, structural battery + drive unit, final assembly, EOL + fast-charge +
 > dispatch) plus hidden support Z08. The current 2.0 entry opens the **cutaway

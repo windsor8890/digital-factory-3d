@@ -1,5 +1,5 @@
 /* ============================================================
-   30 · building — DF-01 2.0 / GIGA FACTORY · MODEL 3 纯电轿车
+   30 · building — DF-01 2.0 / GIGA FACTORY · EV SEDAN
    Painted concrete slab (procedural 4k floor art) · cutaway hall
    shell (N+E full height walls w/ cladding + ribbon windows, W
    cut at 7.5 m with 3 inbound dock doors, S low parapet) · steel
@@ -9,7 +9,7 @@
    apron, dock canopies, driveways, perimeter fence, light masts ·
    utility yard + energy pipe bridge · zone pick proxies.
    The 2.0 complete shell (sawtooth roof, AS/RS glass tower,
-   operations centre, campus) is retained and rebranded for Model 3 2.0.
+   operations centre, campus) is retained and updated for the 2.0 EV sedan.
    Static only — mergeStatic() applied once at the end.
    ============================================================ */
 (function () {
@@ -34,7 +34,7 @@
   const B = {};        /* module-local materials */
   const PULSES = [];   /* glow sprites animated cheaply in one tick */
 
-  /* Complete-building state (retained previous 2.0 architecture, rebranded for Model 3 2.0).
+  /* Complete-building state (retained previous 2.0 architecture, updated for the 2.0 EV sedan).
      The full shell is additive and hidden by default; the sectioned
      south/west walls can then be removed as one merged group, so the two
      modes never overlap. */
@@ -260,7 +260,7 @@
       /* ---------- zone boundaries + stencils ---------- */
       for (const zn of ZONES) {
         /* Z08 is the hidden support block: no production-zone frame or
-           large stencil is painted for it in Model 3 2.0. */
+           large stencil is painted for it in 2.0. */
         if (zn.id === "Z08") continue;
         outset(zn.x0 + 0.6, zn.z0 + 0.6, zn.x1 - 0.6, zn.z1 - 0.6, 0.78, "rgba(228,182,84,0.96)", [2.4, 1.6]);
         outset(zn.x0 + 0.6, zn.z0 + 0.6, zn.x1 - 0.6, zn.z1 - 0.6, 0.16, "rgba(240,236,226,0.4)");
@@ -272,7 +272,7 @@
           line(c[0], c[1], c[0], c[1] + ex * c[3], 0.5, "rgba(222,174,74,1)");
         });
       }
-      /* Model 3 2.0: seven production zones, Z01–Z07 (the support block is Z08
+      /* 2.0: seven production zones, Z01–Z07 (the support block is Z08
          and intentionally has no production floor frame/stencil). Stencil
          positions follow the updated zone extents from ZONES. */
       const stencils = [
@@ -516,7 +516,7 @@
         ctx.fillText(str, 0, y);
       };
       fitFloor("DF-01 2.0", 800, 5.0, 14.2, "rgba(242,238,228,0.84)", -1.35 * pz);
-      fitFloor("MODEL 3 纯电轿车 · GIGA FACTORY", 600, 1.06, 14.4, "rgba(222,174,74,0.95)", 1.9 * pz);
+      fitFloor("纯电轿车 · GIGA FACTORY", 600, 1.06, 14.4, "rgba(222,174,74,0.95)", 1.9 * pz);
       fitFloor("Z01 → Z07 · 7 PRODUCTION ZONES · 2.0", 400, 0.72, 14.6,
         "rgba(242,238,228,0.52)", 3.1 * pz, FONT_MONO);
       ctx.restore();
@@ -565,11 +565,11 @@
   /* ============================================================
      2 · SIGN ATLAS — one texture / one material for every board
      ============================================================ */
-  const SIGN_FOOTER = "DF-01 2.0 · MODEL 3 · GIGA FACTORY";
+  const SIGN_FOOTER = "DF-01 2.0 · EV SEDAN · GIGA FACTORY";
   const SIGN_SLOTS = [
-    /* Model 3 2.0 brand / process boards; previous 2.0 zone wording is replaced with the
+    /* EV sedan 2.0 brand / process boards; previous 2.0 zone wording is replaced with the
        seven production zones of docs/MODEL-2.0.md. Z08 is support-only. */
-    { title: "DF-01 2.0", sub: "MODEL 3 纯电轿车 · GIGA FACTORY", big: 1, bg: "#15181b" },
+    { title: "DF-01 2.0", sub: "纯电轿车 · GIGA FACTORY", big: 1, bg: "#15181b" },
     { title: "安全第一", sub: "SAFETY FIRST · 0 ACCIDENTS · 安全生产 人人有责", acc: "#9ed6b4", bg: "#121d17" },
     { title: "紧急疏散", sub: "EVACUATION · EXIT 01 / 02  →", acc: "#f2a73b", bg: "#1b1710", arrow: "r" },
     { title: "一体化压铸与冲压", sub: "GIGA CASTING & STAMPING · Z02  →", acc: "#f2a73b", bg: "#191b1e" },
@@ -584,19 +584,19 @@
     { title: "维护间", sub: "Z08 · MAINTENANCE CRIB", acc: "#c9cfd2", bg: "#17191c" },
     { title: "控制室", sub: "Z08 · CONTROL ROOM · AUTHORIZED ONLY", acc: "#9ed6b4", bg: "#131c19" },
     { title: "能源站", sub: "UTILITY YARD · 10 kV", acc: "#e8c26a", bg: "#17191c", haz: 1 },
-    { title: "GIGA FACTORY", sub: "DF-01 2.0 · MODEL 3 纯电轿车 · 数字孪生", acc: "#f2a73b", bg: "#15181b" },
-    /* retained previous 2.0 campus / signature-tower boards, rebranded for Model 3 2.0 */
+    { title: "GIGA FACTORY", sub: "DF-01 2.0 · 纯电轿车 · 数字孪生", acc: "#f2a73b", bg: "#15181b" },
+    /* retained previous 2.0 campus / signature-tower boards, updated for the 2.0 EV sedan */
     { title: "AS/RS", sub: "高架库 · HIGH-BAY WAREHOUSE · 23.2 m", acc: "#f2a73b", bg: "#11171a" },
     { title: "运营中心", sub: "OPERATIONS CENTER · GIGA FACTORY 2.0", acc: "#9ed6b4", bg: "#141a1b" },
-    { title: "GIGA FACTORY", sub: "DF-01 2.0 · MODEL 3 纯电轿车 · 数字工厂", big: 1, acc: "#f2a73b", bg: "#15181b" },
+    { title: "GIGA FACTORY", sub: "DF-01 2.0 · 纯电轿车 · 数字工厂", big: 1, acc: "#f2a73b", bg: "#15181b" },
     { title: "物流区", sub: "LOGISTICS · DOCK D1–D5 · 24H", acc: "#f2a73b", bg: "#171a1c" },
     { title: "访客停车", sub: "VISITOR PARKING · SOLAR CANOPY", acc: "#9ed6b4", bg: "#121a19" },
     { title: "员工停车", sub: "STAFF PARKING · P1 / P2", acc: "#9fb6c2", bg: "#15191c" },
     { title: "门卫", sub: "GATEHOUSE · SECURITY · 24H", acc: "#f2a73b", bg: "#181a1d" },
     /* 2.0 product billboard + exterior charging/delivery plaza */
-    { title: "MODEL 3", sub: "纯电轿车 · GIGA FACTORY · DF-01 2.0", big: 1, acc: "#f2a73b", bg: "#15181b" },
-    { title: "超充交付", sub: "SUPERCHARGING DELIVERY · MODEL 3", acc: "#7ee0b0", bg: "#121b19" },
-    /* Model 3 2.0 new central zone board */
+    { title: "EV SEDAN", sub: "纯电轿车 · GIGA FACTORY · DF-01 2.0", big: 1, acc: "#f2a73b", bg: "#15181b" },
+    { title: "超充交付", sub: "SUPERCHARGING DELIVERY · EV SEDAN", acc: "#7ee0b0", bg: "#121b19" },
+    /* EV sedan 2.0 new central zone board */
     { title: "电池与电驱", sub: "BATTERY & DRIVE UNIT · Z05  →", acc: "#f2a73b", bg: "#191b1e", arrow: "r" },
   ];
   const SIGN_ROWS = Math.ceil(SIGN_SLOTS.length / 8);
@@ -1091,7 +1091,7 @@
     signQuad(g, 0, 8.4, 4.2, -2, 13.55, nz, 0);
     /* GIGA FACTORY / 2.0 banner balancing it on the right */
     signQuad(g, 15, 8.4, 4.2, 44, 13.55, nz, 0);
-    /* 2.0 product board — explicit MODEL 3 identity inside the cutaway hall */
+    /* 2.0 product board — explicit EV SEDAN identity inside the cutaway hall */
     signQuad(g, 23, 6.2, 2.6, 65, 13.55, nz, 0);
     /* safety + zone boards between girts */
     signQuad(g, 1, 5.0, 2.5, -50, 6.6, nz, 0);
@@ -2978,7 +2978,7 @@
     window.KIT2.registerModel({
       id: "BUILDING",
       zone: "SITE",
-      title: "DF-01 2.0 · GIGA FACTORY · MODEL 3 纯电轿车 / complete factory shell",
+      title: "DF-01 2.0 · GIGA FACTORY · 纯电轿车 / complete factory shell",
       kind: "building",
       stationIds: [],
       group: parent,
@@ -2995,10 +2995,10 @@
         operationsCenter: { x: 45, y: 6.2, z: 45 },
         mainGate: { x: 48, y: 4.0, z: 92 },
         solarCanopy: { x: 12.75, y: 5.1, z: 67.6 },
-        model3Billboard: { x: 67.4, y: 13.5, z: 40.6 },
+        evSedanBillboard: { x: 67.4, y: 13.5, z: 40.6 },
         superchargingDelivery: { x: 63.3, y: 3.2, z: 61.0 },
       },
-      tags: ["building", "shell", "full-envelope", "high-bay", "architecture", "2.0", "giga-factory", "model-3"],
+      tags: ["building", "shell", "full-envelope", "high-bay", "architecture", "2.0", "giga-factory", "ev-sedan"],
     });
   }
 
