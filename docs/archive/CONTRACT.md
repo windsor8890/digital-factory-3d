@@ -1,12 +1,12 @@
 # DF-01 数字工厂 · 总装车间 / authoring contract
 
-> **Note**: This v1.0 specification (6 zones / 21 stations) is superseded by [`MODEL-2.0.md`](MODEL-2.0.md) (v2.0: 7 production zones `Z01–Z07` + hidden `Z08`, 25 simulated stations).
+> **历史归档。** 本文件是 1.0 制作契约（6 分区 / 21 工位），已被当前 2.0 取代；当前说明见 [`../MODEL-2.0.md`](../MODEL-2.0.md)（7 个生产分区 `Z01–Z07` + 隐藏 `Z08`、25 个模拟工位）。
 
 Single-file WebGL digital twin of an EV final-assembly factory: a cutaway factory
 hall with a live production line and a data layer (zone footprints, projected
 labels, energy + material flow pulses, AGV paths) that reads the simulation.
 
-**Deliverable (lead builds):** `digital-factory-3d.html` at workspace root.
+**Deliverable:** `digital-factory-3d.html` at the repository root.
 Works from `file://`, no network, no runtime build step. three.js r160 is inlined.
 
 > **Pre-upgrade 2.0 model-track addendum (historical).** In the earlier 2.0 the
@@ -19,21 +19,20 @@ Works from `file://`, no network, no runtime build step. three.js r160 is inline
 > detail. This addendum replaces the old cutaway-first framing.
 > Deep links to zones, stations, tours or camera poses start cutaway unless
 > `shell=full` is explicit. Where this 1.0 contract and that addendum differ,
-> the addendum wins; the pre-upgrade 2.0 build record has been removed from the
-> repository and remains in Git history.
+> the addendum wins.
 
-> **Current 2.0 (Model 3 revision).** Per the user's instruction the current
-> release is versioned 2.0 (the pre-upgrade release was also 2.0 and is kept
-> as a historical 2.0 record). DF-01 2.0 is a Model 3-class pure-electric factory:
+> **Current 2.0 (Model 3 revision).** The current release is versioned 2.0;
+> the pre-upgrade release used the same version number and is kept as a
+> historical 2.0 record. DF-01 2.0 is a Model 3-class pure-electric factory:
 > 7 production zones (cell/material store, giga casting + stamping, BIW,
 > paint, structural battery + drive unit, final assembly, EOL + fast-charge +
 > dispatch) plus hidden support Z08. The current 2.0 entry opens the **cutaway
 > overview** of the new layout; the complete factory shell remains available
 > through `S` / the “完整” button / `?shell=full`. The label layer is opt-in
 > (`L` or `?labels=1`) and off by default. The pre-upgrade 2.0 full-shell page
-> and video are archived under `exports/`; its build record remains in Git
-> history. See [MODEL-2.0.md](MODEL-2.0.md). Where this contract and the current
-> 2.0 revision differ, the revision wins.
+> and video are archived under `exports/`. See
+> [../MODEL-2.0.md](../MODEL-2.0.md). Where this contract and the current 2.0
+> revision differ, the revision wins.
 
 ## Concept & visual direction
 
