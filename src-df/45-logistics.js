@@ -3052,7 +3052,7 @@
     // one proxy for the whole 2.0 cell & material racking block
     addPickProxy(parent, {
       kind: "machine", id: "ASRS-RACKS", title: "电芯与材料立库货架 · 12 层 / CELL STORE RACKS", zone: "Z01",
-      anchor: { x: -63, y: 12, z: 0 },
+      anchor: { x: -63, y: 12, z: 0 }, pickRank: 0,
     }, 25.0, 21.0, 58.0, -63.0, 10.6, 0.0);
     // stacking crane proxies for all 3 aisles (A/B/C)
     for (let i = 0; i < 3; i++) {

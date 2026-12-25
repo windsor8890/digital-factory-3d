@@ -387,10 +387,10 @@
         });
         if (opt.label) fTxt(opt.label, cx, cz + fd / 2 - 0.6, 0.9, "rgba(240,236,226,0.55)", { weight: 700, font: FONT_MONO });
       };
-      /* Z02 machine bay pads (GIGA casting + compact stamping line). The
-         retained 2.0 press-line grid is kept as neutral floor pads; zone
-         stencil above carries the current wording. */
-      for (const pxx of AX.pressLine.xs) footing(pxx, AX.pressLine.z, 8.2, 6.4);
+      /* Z02 machine bay pads: the two giga-casting cells (GP-01/02).
+         The compact stamping line and casting transfer have their own
+         foundry slab in the process module. */
+      for (const pxx of AX.gigaCast.xs) footing(pxx, AX.gigaCast.z, 8.2, 6.4);
       /* weld cell footings (z = 14 / 26) */
       for (const c of AX.weldCells) footing(c.x, c.z, 8.6, 7.0, { label: "WB" });
       /* assembly line station ticks */

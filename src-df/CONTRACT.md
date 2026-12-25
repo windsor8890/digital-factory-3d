@@ -122,7 +122,7 @@ Central spine `z ∈ [-3, 3]` is the AGV aisle — keep it clear. Cross aisles
 AX.agvRoute          // [[x,z],...] closed loop on the spine, for AGVs + data path
 AX.inboundDocks      // [{x:-78,z:-20},{x:-78,z:0},{x:-78,z:20}] west wall door centres
 AX.outboundDocks     // [{x:78,z:12},{x:78,z:28}] east wall door centres
-AX.pressLine         // {z:-20, xs:[-42,-33,-24,-15]}
+AX.gigaCast          // {z:-25, xs:[-41.3,-30.1], stampX:-19.2, transferRailZ:-16.6, transferRailY:10.28}
 AX.weldCells         // 8 cell centres [{x,z}] rows z=14 / z=26
 AX.paintBooth        // {x0:-9,x1:13,z0:-31,z1:-8}
 AX.assemblyLines     // [{z:12,x0:18,x1:62},{z:28,x0:18,x1:62}]

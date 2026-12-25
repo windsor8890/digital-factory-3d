@@ -2602,10 +2602,10 @@ function buildStudio() {
         });
         if (opt.label) fTxt(opt.label, cx, cz + fd / 2 - 0.6, 0.9, "rgba(240,236,226,0.55)", { weight: 700, font: FONT_MONO });
       };
-      /* Z02 machine bay pads (GIGA casting + compact stamping line). The
-         retained 2.0 press-line grid is kept as neutral floor pads; zone
-         stencil above carries the current wording. */
-      for (const pxx of AX.pressLine.xs) footing(pxx, AX.pressLine.z, 8.2, 6.4);
+      /* Z02 machine bay pads: the two giga-casting cells (GP-01/02).
+         The compact stamping line and casting transfer have their own
+         foundry slab in the process module. */
+      for (const pxx of AX.gigaCast.xs) footing(pxx, AX.gigaCast.z, 8.2, 6.4);
       /* weld cell footings (z = 14 / 26) */
       for (const c of AX.weldCells) footing(c.x, c.z, 8.6, 7.0, { label: "WB" });
       /* assembly line station ticks */
@@ -11855,7 +11855,7 @@ function buildStudio() {
     // one proxy for the whole 2.0 cell & material racking block
     addPickProxy(parent, {
       kind: "machine", id: "ASRS-RACKS", title: "电芯与材料立库货架 · 12 层 / CELL STORE RACKS", zone: "Z01",
-      anchor: { x: -63, y: 12, z: 0 },
+      anchor: { x: -63, y: 12, z: 0 }, pickRank: 0,
     }, 25.0, 21.0, 58.0, -63.0, 10.6, 0.0);
     // stacking crane proxies for all 3 aisles (A/B/C)
     for (let i = 0; i < 3; i++) {
@@ -21500,7 +21500,24 @@ window.APP = APP;
     ndc.set(p.x, p.y);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(PICKABLES, false);
-    return hits.length ? hits[0].object.userData.pick : null;
+    if (!hits.length) return null;
+    /* Broad containers (zone floors, the ASRS rack block) must not hide a
+       more specific station proxy that sits behind them along the same ray
+       (e.g. the three cell-store cranes inside the rack block). Nearest wins
+       within the same rank; zone/rack proxies use rank 0. */
+    let best = hits[0];
+    let bestRank = pickRank(best.object.userData.pick);
+    for (let i = 1; i < hits.length; i++) {
+      const h = hits[i];
+      const rank = pickRank(h.object.userData.pick);
+      if (rank > bestRank) { best = h; bestRank = rank; }
+    }
+    return best.object.userData.pick;
+  }
+  function pickRank(data) {
+    if (!data) return 0;
+    if (data.kind === "zone" || data.pickRank === 0) return 0;
+    return 1;
   }
 
   function showTooltip(data, e) {

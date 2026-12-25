@@ -748,7 +748,24 @@ window.APP = APP;
     ndc.set(p.x, p.y);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(PICKABLES, false);
-    return hits.length ? hits[0].object.userData.pick : null;
+    if (!hits.length) return null;
+    /* Broad containers (zone floors, the ASRS rack block) must not hide a
+       more specific station proxy that sits behind them along the same ray
+       (e.g. the three cell-store cranes inside the rack block). Nearest wins
+       within the same rank; zone/rack proxies use rank 0. */
+    let best = hits[0];
+    let bestRank = pickRank(best.object.userData.pick);
+    for (let i = 1; i < hits.length; i++) {
+      const h = hits[i];
+      const rank = pickRank(h.object.userData.pick);
+      if (rank > bestRank) { best = h; bestRank = rank; }
+    }
+    return best.object.userData.pick;
+  }
+  function pickRank(data) {
+    if (!data) return 0;
+    if (data.kind === "zone" || data.pickRank === 0) return 0;
+    return 1;
   }
 
   function showTooltip(data, e) {
