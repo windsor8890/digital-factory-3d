@@ -106,3 +106,7 @@ node qa-df/ev-sedan-check.mjs --gpu=1 --screens=1
 - 文档索引：[`docs/README.md`](docs/README.md)
 - 当前制作规格与 QA 记录：[`docs/MODEL-2.0.md`](docs/MODEL-2.0.md)
 - 历史归档（1.0 制作契约、可复现提示词）：[`docs/archive/README.md`](docs/archive/README.md)
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源。内联的 Three.js r160 沿用其原有 MIT 许可，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

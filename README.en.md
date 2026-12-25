@@ -156,3 +156,7 @@ Integrated check (1440×900, headless Chrome; `--gpu=1` uses hardware ANGLE, def
 - Docs index: [`docs/README.md`](docs/README.md)
 - Current build spec & QA record: [`docs/MODEL-2.0.md`](docs/MODEL-2.0.md)
 - Historical archive (1.0 authoring contract, reproducible prompt): [`docs/archive/README.md`](docs/archive/README.md)
+
+## License
+
+Released under the [MIT License](LICENSE). The inlined Three.js r160 remains under its own MIT license; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
