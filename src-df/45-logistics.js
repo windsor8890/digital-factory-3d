@@ -3054,11 +3054,24 @@
       kind: "machine", id: "ASRS-RACKS", title: "电芯与材料立库货架 · 12 层 / CELL STORE RACKS", zone: "Z01",
       anchor: { x: -63, y: 12, z: 0 },
     }, 25.0, 21.0, 58.0, -63.0, 10.6, 0.0);
-    // stacking crane proxy (focused above the middle aisle)
+    // stacking crane proxies for all 3 aisles (A/B/C)
+    for (let i = 0; i < 3; i++) {
+      const lane = "ABC"[i];
+      addPickProxy(parent, {
+        kind: "machine", id: "ASRS-0" + (i + 1),
+        title: "电芯与材料堆垛机 0" + (i + 1) + " · 巷道 " + lane + " / CELL STORE CRANE " + lane,
+        zone: "Z01", anchor: { x: AISLE_X[i], y: 12, z: 0 },
+      }, 2.6, 21.0, 4.0, AISLE_X[i], 11.0, 0.0);
+    }
+    // inbound & outbound dock bays
     addPickProxy(parent, {
-      kind: "machine", id: "ASRS-02", title: "电芯与材料堆垛机 02 · 巷道 B / CELL STORE CRANE B", zone: "Z01",
-      anchor: { x: AISLE_X[1], y: 12, z: 0 },
-    }, 2.6, 21.0, 4.0, AISLE_X[1], 11.0, 0.0);
+      kind: "dock", id: "DOCK-IN", title: "电芯与材料入库 · 3 门 / CELL INBOUND", zone: "Z01",
+      anchor: { x: WEST.wallIn + 0.6, y: 4.0, z: 0 },
+    }, 2.4, 4.8, 46.0, WEST.wallIn, 2.4, 0.0);
+    addPickProxy(parent, {
+      kind: "dock", id: "DOCK-OUT", title: "发运月台 · 2 门 / OUTBOUND DOCKS", zone: "Z07",
+      anchor: { x: EAST.wallIn - 0.6, y: 4.0, z: 20 },
+    }, 2.4, 4.8, 22.0, EAST.wallIn, 2.4, 20.0);
     // two trucks at the docks
     addPickProxy(parent, {
       kind: "truck", id: "TRK-IN-02", title: "电芯/材料入库挂车 02 · 13.6 m", zone: "Z01",

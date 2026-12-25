@@ -120,7 +120,7 @@ const AX = {
   agvRoute: AGV_ROUTE,
   inboundDocks: [{ x: -78, z: -20 }, { x: -78, z: 0 }, { x: -78, z: 20 }],
   outboundDocks: [{ x: 78, z: 12 }, { x: 78, z: 28 }],
-  pressLine: { z: -20, xs: [-42, -33, -24, -15] },
+  gigaCast: { z: -25.0, xs: [-41.3, -30.1], stampX: -19.2, transferRailZ: -16.6, transferRailY: 10.28 },
   weldCells: [
     { x: -42, z: 14 }, { x: -33, z: 14 }, { x: -24, z: 14 }, { x: -15, z: 14 },
     { x: -42, z: 26 }, { x: -33, z: 26 }, { x: -24, z: 26 }, { x: -15, z: 26 },

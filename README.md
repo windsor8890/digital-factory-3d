@@ -33,7 +33,7 @@
 | Z02 | 一体化压铸与冲压 · GIGA CASTING & STAMPING | GP-01 后地板压铸、GP-02 前端压铸、ST-01 紧凑冲压线、XF-01 铸件搬运/去毛刺；旧 PR-01..04 冲压线退役 |
 | Z03 | 车身焊装 · BODY-IN-WHITE | WB-01..04；保留升级前 2.0 圆角焊装机器人，新增随动压铸件、casting locator、FRONT/REAR/STAMP 标牌 |
 | Z04 | 涂装车间 · PAINT SHOP | PT-01、OV-01；保留升级前 2.0 涂装房/机器人/烘房，标识升级为 Model 3 涂装 |
-| Z05 | 电池与电驱 · BATTERY & DRIVE UNIT（新增中心区） | BP-01 电芯堆叠、BP-02 结构电池包、BP-03 电池包测试、DU-01 电驱总成；电池/电驱台车向西侧总装交接 |
+| Z05 | 电池与电驱 · BATTERY & DRIVE UNIT（新增中心区） | BP-01 电芯堆叠、BP-02 结构电池包、BP-03 电池包测试、DU-01 电驱总成；电池/电驱台车向东侧总装交接 |
 | Z06 | 总装线 · FINAL ASSEMBLY | AS-01 / AS-02 两条 Model 3 总装线、OC-01 空中输送；13 类工位沿两条 skillet line 布置 |
 | Z07 | 检测超充发运 · EOL, CHARGE & DISPATCH | EOL-01 下线检测光廊、CHG-01 超充测试（3×250 kW DC 桩 + 2 台充电车 + 光伏雨棚）、DOCK-OUT 发运月台 |
 | Z08 | 辅助区 · SUPPORT（隐藏） | 控制室 / 电气 / 维护间；不进 HUD 分区栏、能耗柱与生产统计，仅保留建筑与近景 |

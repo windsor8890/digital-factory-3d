@@ -1,5 +1,7 @@
 # DF-01 数字工厂 · 总装车间 / authoring contract
 
+> **Note**: This v1.0 specification (6 zones / 21 stations) is superseded by [`MODEL-2.0.md`](MODEL-2.0.md) (v2.0: 7 production zones `Z01–Z07` + hidden `Z08`, 25 simulated stations).
+
 Single-file WebGL digital twin of an EV final-assembly factory: a cutaway factory
 hall with a live production line and a data layer (zone footprints, projected
 labels, energy + material flow pulses, AGV paths) that reads the simulation.

@@ -39,6 +39,56 @@ A single-file, offline 3D digital-factory twin: the product becomes a **Model 3-
 | Z08 | SUPPORT (hidden) | Control room / LV / maintenance; excluded from the HUD zone rail, energy bars and production stats |
 
 - 25 simulated stations, 26 semantic models (25 stations + `BUILDING`), 34 close-detail groups.
+
+<details>
+<summary><strong>Spatial Bounds (7+1 Zones) &amp; 25-Station Coordinate Reference</strong></summary>
+
+#### Hall & Zone Bounds (`src-df/10-util.js`, metres; `+x` east, `+z` south, `+y` up)
+- **Hall**: `156 × 80 m` (`x ∈ [-78, 78]`, `z ∈ [-40, 40]`, `floorY = 0`, `trussY = 13.5`, `wallTop = 15.8`)
+- **Central AGV Spine**: `z ∈ [-3, 3]` · **Clear Cross-Aisles**: `x ∈ [-50, -47]`, `[13, 17]`, `[60, 64]`, `z ∈ [34, 40]`
+- **Overhead Transfer Bridge (Z04 → Z06)**: `x ∈ [13, 20]`, `z ∈ [-4, 10]`, `y = 7.2 m`
+
+| Zone | Name | `x0..x1` (m) | `z0..z1` (m) | Size (W×D) | Stations |
+| --- | --- | --- | --- | --- | --- |
+| `Z01` | CELL & MATERIAL STORE | `-76..-50` | `-34..34` | `26×68` | `ASRS-01..03`, `DOCK-IN`, `AGV-01` |
+| `Z02` | GIGA CASTING & STAMPING | `-47..-14` | `-34..-6` | `33×28` | `GP-01`, `GP-02`, `ST-01`, `XF-01` |
+| `Z03` | BODY-IN-WHITE | `-47..-14` | `6..34` | `33×28` | `WB-01..04` |
+| `Z04` | PAINT SHOP | `-9..13` | `-33..-4` | `22×29` | `PT-01`, `OV-01` |
+| `Z05` | BATTERY & DRIVE UNIT | `-8..14` | `4..34` | `22×30` | `BP-01..03`, `DU-01` |
+| `Z06` | FINAL ASSEMBLY | `17..62` | `6..34` | `45×28` | `AS-01`, `AS-02`, `OC-01` |
+| `Z07` | EOL, CHARGE & DISPATCH | `62..76` | `4..36` | `14×32` | `EOL-01`, `CHG-01`, `DOCK-OUT` |
+| `Z08` | SUPPORT *(hidden from HUD)* | `16..60` | `-40..-24` | `44×16` | Control room (`x: 20..38, z: -38..-25`), LV, maintenance |
+
+#### 25 Simulated Stations (`SIM.stations`)
+| ID | Zone | Kind | Cycle (s) | Name | Beacon `(x, y, z)` | Proxy Center / Box `(w×h×d)` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ASRS-01` | Z01 | `crane` | 58 | CELL STORE CRANE A | `(-69.38, 23.2, 0)` | `(-69.9, 11.0, 0)` / `2.6×21.0×4.0` |
+| `ASRS-02` | Z01 | `crane` | 63 | CELL STORE CRANE B | `(-62.58, 23.2, 0)` | `(-63.1, 11.0, 0)` / `2.6×21.0×4.0` |
+| `ASRS-03` | Z01 | `crane` | 68 | CELL STORE CRANE C | `(-55.78, 23.2, 0)` | `(-56.3, 11.0, 0)` / `2.6×21.0×4.0` |
+| `DOCK-IN` | Z01 | `dock` | 74 | CELL INBOUND (3 doors) | `(-77.15, 5.6, 0)` | `(-77.75, 2.4, 0)` / `2.4×4.8×46.0` |
+| `AGV-01` | Z01 | `agv` | 46 | CELL KIT AGV (4 units) | `(-64.3, 2.2, -5.0)` | Dynamic `AGV-01..04` / `2.6×1.3×1.5` |
+| `GP-01` | Z02 | `casting` | 82 | REAR GIGA CAST | `(-41.3, 10.52, -26.1)` | `(-41.3, 5.55, -25.0)` / `10.6×11.1×11.6` |
+| `GP-02` | Z02 | `casting` | 90 | FRONT GIGA CAST | `(-30.1, 10.52, -26.1)` | `(-30.1, 5.55, -25.0)` / `10.6×11.1×11.6` |
+| `ST-01` | Z02 | `stamping` | 56 | COMPACT STAMPING | `(-19.2, 6.9, -8.95)` | `(-19.2, 3.85, -19.7)` / `8.3×7.7×22.2` |
+| `XF-01` | Z02 | `transfer` | 46 | CASTING TRANSFER & TRIM | `(-35.5, 12.43, -16.6)` | `(-35.5, 6.4, -13.8)` / `21.9×12.8×10.8` |
+| `WB-01` | Z03 | `robot` | 58 | GIGA BIW 01 | `(-37.5, 5.45, 11.25)` | `(-37.5, 2.6, 14)` / `16.8×5.0×6.2` |
+| `WB-02` | Z03 | `robot` | 58 | GIGA BIW 02 | `(-19.5, 5.45, 11.25)` | `(-19.5, 2.6, 14)` / `16.8×5.0×6.2` |
+| `WB-03` | Z03 | `robot` | 58 | GIGA BIW 03 | `(-37.5, 5.45, 23.25)` | `(-37.5, 2.6, 26)` / `16.8×5.0×6.2` |
+| `WB-04` | Z03 | `robot` | 58 | GIGA BIW 04 | `(-19.5, 5.45, 23.25)` | `(-19.5, 2.6, 26)` / `16.8×5.0×6.2` |
+| `PT-01` | Z04 | `booth` | 58 | PAINT BOOTH | `(-7.7, 8.42, -9.3)` | `(-1.5, 4.1, -19.5)` / `15.4×8.2×23.4` |
+| `OV-01` | Z04 | `oven` | 58 | PAINT OVEN | `(12.4, 6.36, -11.2)` | `(9.5, 3.1, -19.5)` / `7.4×6.2×19.4` |
+| `BP-01` | Z05 | `line` | 46 | CELL STACKING | `(-2.4, 3.86, 13.45)` | `(-2.4, 1.8, 10.7)` / `5.4×3.6×6.4` |
+| `BP-02` | Z05 | `line` | 48 | STRUCTURAL PACK | `(3.2, 3.86, 13.45)` | `(3.2, 1.8, 10.7)` / `5.2×3.6×6.4` |
+| `BP-03` | Z05 | `test` | 52 | PACK TEST | `(8.8, 3.86, 13.45)` | `(8.8, 1.8, 10.7)` / `5.4×3.6×6.4` |
+| `DU-01` | Z05 | `line` | 50 | DRIVE UNIT | `(2.6, 3.86, 24.82)` | `(2.6, 1.7, 26.6)` / `15.2×3.4×9.6` |
+| `AS-01` | Z06 | `line` | 58 | FINAL ASSEMBLY A (13 cells) | `(36.2, 4.30, 14.1)` | `(40, 1.7, 12)` / `44×3.0×4.6` |
+| `AS-02` | Z06 | `line` | 58 | FINAL ASSEMBLY B (13 cells) | `(36.2, 4.30, 25.9)` | `(40, 1.7, 28)` / `44×3.0×4.6` |
+| `OC-01` | Z06 | `conveyor` | 140 | OVERHEAD CONVEYOR | `(42.0, 7.35, 10.5)` | `(40.5, 6.2, 9.7)` / `41×1.8×2.6` |
+| `EOL-01` | Z07 | `test` | 58 | EOL LIGHT TUNNEL | `(66.4, 4.55, 12)` | `(67.0, 2.1, 20)` / `7.2×4.2×24` |
+| `CHG-01` | Z07 | `test` | 64 | DC FAST CHARGE (3×250 kW) | `(68.3, 5.74, 32.9)` | `(68.1, 2.0, 34.4)` / `11.9×4.6×3.8` |
+| `DOCK-OUT` | Z07 | `dock` | 82 | OUTBOUND DOCKS (2 doors) | `(77.15, 5.6, 20)` | `(77.75, 2.4, 20)` / `2.4×4.8×22.0` |
+
+</details>
 - Process chain: cells/materials → giga casting + stamping → BIW → paint → structural pack/drive unit → assembly → EOL/fast charge → dispatch.
 - The east staff car park adds 4 outdoor supercharging/delivery bays under the PV canopy plus a `MODEL 3` product sign, echoing indoor CHG-01.
 
