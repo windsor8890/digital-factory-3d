@@ -7,7 +7,7 @@
 
    Usage:
      node qa-df/model2-check.mjs
-     node qa-df/model2-check.mjs --file=exports/DF-01-2.0-digital-factory.html --screens=1
+     node qa-df/model2-check.mjs --file=exports/archive/DF-01-2.0-digital-factory.html --screens=1
      node qa-df/model2-check.mjs --gpu=1        # hardware ANGLE (faster on Mac)
      CHROME_PATH="/path/to/chrome" node qa-df/model2-check.mjs
 
@@ -31,8 +31,8 @@ const arg = (name, fallback) => {
   return hit ? hit.slice(name.length + 3) : fallback;
 };
 /* Current 2.0 (EV sedan revision) moved the live artifact to digital-factory-3d.html. This legacy
-   check now defaults to the archived 2.0 page in exports/. */
-const FILE = arg("file", "exports/DF-01-2.0-digital-factory.html");
+   check now defaults to the archived 2.0 page in exports/archive/. */
+const FILE = arg("file", "exports/archive/DF-01-2.0-digital-factory.html");
 const SCREENS = arg("screens", "1") !== "0";
 const GPU = arg("gpu", "0") === "1";
 const OUT = HERE;

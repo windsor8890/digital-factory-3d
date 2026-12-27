@@ -11,6 +11,6 @@
 ## 历史归档
 
 - [archive/README.md](archive/README.md) — 1.0 制作契约与可复现提示词（历史资料，当前实现以 `MODEL-2.0.md` 为准）
-- [exports/README.md](../exports/README.md) — 当前截图与升级前 2.0 页面/海报/视频
+- [exports/README.md](../exports/README.md) — 当前截图与升级前 2.0 归档（`exports/archive/`）
 
 自动检查与录屏脚本在 [`qa-df/`](../qa-df/)；QA 报告、截图和临时构建为本地产物，不纳入版本库。

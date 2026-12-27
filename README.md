@@ -8,7 +8,7 @@
 
 > **当前版本截图（1080p）**：[总览](exports/DF-01-2.0-overview.png) · [一体化压铸](exports/DF-01-2.0-giga-casting.png) · [电池与电驱](exports/DF-01-2.0-battery-drive.png) · [总装线](exports/DF-01-2.0-assembly.png) · [检测超充发运](exports/DF-01-2.0-eol-charging.png) · [纯电轿车近景](exports/DF-01-2.0-ev-sedan-closeup.png) · [车头](exports/DF-01-2.0-ev-sedan-front.png) · [车尾](exports/DF-01-2.0-ev-sedan-rear.png) · [侧面](exports/DF-01-2.0-ev-sedan-side.png) · [完整厂区](exports/DF-01-2.0-full-shell.png)
 
-> **旧版 2.0 归档（升级前通用 EV 工厂）**：[单文件页面](exports/DF-01-2.0-digital-factory.html) · [海报](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg) · [巡游帧](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg)；完整清单与视频说明见 [`exports/README.md`](exports/README.md)。
+> **旧版 2.0 归档（升级前通用 EV 工厂）**：[单文件页面](exports/archive/DF-01-2.0-digital-factory.html) · [海报](exports/archive/DF-01-2.0-overview-cutaway-tour-poster.jpg) · [巡游帧](exports/archive/DF-01-2.0-overview-cutaway-tour-tour.jpg)；完整清单见 [`exports/README.md`](exports/README.md)。
 
 ## 当前版本（纯电轿车工厂）
 

@@ -1,10 +1,10 @@
 # DF-01 数字工厂 2.0 · 纯电轿车工厂改造记录
 
-本文件记录当前 2.0（纯电轿车版）的产品、工艺、布局与验收。当前对外版本号为 **2.0**；升级前（通用 EV 工厂）版本同为 2.0，其展示视频与归档页面保存在 `exports/`（详见 [`exports/README.md`](../exports/README.md)）：
+本文件记录当前 2.0（纯电轿车版）的产品、工艺、布局与验收。当前对外版本号为 **2.0**；升级前（通用 EV 工厂）版本同为 2.0，其归档页面与海报隔离保存在 `exports/archive/`（详见 [`exports/README.md`](../exports/README.md)）：
 
-- `exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4`（升级前 2.0 视频，本地保留）
-- `exports/DF-01-2.0-digital-factory.html`（升级前 2.0 归档页面）
-- `exports/DF-01-2.0-overview-cutaway-tour-poster.jpg`
+- `exports/archive/DF-01-2.0-digital-factory.html`（升级前 2.0 归档页面）
+- `exports/archive/DF-01-2.0-overview-cutaway-tour-poster.jpg`
+- `exports/archive/DF-01-2.0-overview-cutaway-tour-tour.jpg`
 
 ## 1. 产品切换
 
@@ -91,7 +91,7 @@
 
 ## 6. 旧版本与保留项
 
-- 升级前 2.0 的 `exports/DF-01-2.0-overview-cutaway-tour-1080p60.mp4` 及 poster、`DF-01-2.0-digital-factory.html` 归档保留，不修改；
+- 升级前 2.0 的归档页面与海报帧移至 `exports/archive/` 保留，不修改（旧版未入库的本地 MP4 视频已清理）；
 - 升级前 2.0 的离线单文件、three.js r160 内联、全程序化模型/贴图、无后端约束继续保持；
 - 升级前 2.0 的全厂房外壳、玻璃高架库塔楼、锯齿屋面、运营中心、前场、near-close LOD 与设备（机器人/车辆/堆垛机）在当前 2.0 中继续使用或复用；
 - `qa-df/model2-check.mjs` 保留为升级前 2.0 历史检查脚本，默认指向归档页面；当前 2.0 使用 `qa-df/ev-sedan-check.mjs`。
@@ -147,7 +147,7 @@ node qa-df/ev-sedan-check.mjs --gpu=1 --screens=1
 - 车头/车尾细化为局部迭代：头灯灯腔/DRL 为深色顶点色 + instanced 光条组合，近看仍偏风格化；后视镜、门把手为低多边形简化件。
 - 升级前 2.0 的 Z02 北侧 service run/drop、bollards 与 PR-04 东侧旧基座仍留在建筑层（不参与新工艺）；30-building 的 Z05 地面大字位于 BP 输送线下方，被设备遮挡（EV 有独立通道地面字与招牌）。
 - 室外超充交付区为建筑层外观视觉，不注册工位/SIM 模型。
-- 升级前 2.0 视频原样保留、未重新录制；当前 2.0 巡游可用 `qa-df/make-tour-video.mjs` 录制（默认输出 `exports/DF-01-2.0-ev-sedan-overview-cutaway-tour-1080p60.mp4`，不覆盖升级前视频）。
+- 升级前 2.0 本地视频已清理；当前 2.0 巡游可用 `qa-df/make-tour-video.mjs` 录制（默认输出 `exports/DF-01-2.0-ev-sedan-overview-cutaway-tour-1080p60.mp4`，不入库）。
 
 ## 8. 车头/车尾细化
 

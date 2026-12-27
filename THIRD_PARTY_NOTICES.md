@@ -7,7 +7,7 @@ terms continue to apply to that code.
 
 - Files: [`vendor/three.classic.js`](vendor/three.classic.js); also inlined into
   [`digital-factory-3d.html`](digital-factory-3d.html) and
-  [`exports/DF-01-2.0-digital-factory.html`](exports/DF-01-2.0-digital-factory.html)
+  [`exports/archive/DF-01-2.0-digital-factory.html`](exports/archive/DF-01-2.0-digital-factory.html)
   by `build-df.js` (the original license header is preserved).
 - Source: https://github.com/mrdoob/three.js
 - License: MIT

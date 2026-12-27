@@ -8,7 +8,7 @@ A single-file, offline 3D digital-factory twin: the product is a **pure-electric
 
 > **Current screenshots (1080p)**: [overview](exports/DF-01-2.0-overview.png) · [giga casting](exports/DF-01-2.0-giga-casting.png) · [battery & drive](exports/DF-01-2.0-battery-drive.png) · [final assembly](exports/DF-01-2.0-assembly.png) · [EOL & charging](exports/DF-01-2.0-eol-charging.png) · [EV sedan close-up](exports/DF-01-2.0-ev-sedan-closeup.png) · [front](exports/DF-01-2.0-ev-sedan-front.png) · [rear](exports/DF-01-2.0-ev-sedan-rear.png) · [side](exports/DF-01-2.0-ev-sedan-side.png) · [complete shell](exports/DF-01-2.0-full-shell.png)
 
-> **Older 2.0 archive (pre-upgrade general EV factory)**: [single-file page](exports/DF-01-2.0-digital-factory.html) · [poster](exports/DF-01-2.0-overview-cutaway-tour-poster.jpg) · [tour frame](exports/DF-01-2.0-overview-cutaway-tour-tour.jpg); full list and video notes are in [`exports/README.md`](exports/README.md).
+> **Older 2.0 archive (pre-upgrade general EV factory)**: [single-file page](exports/archive/DF-01-2.0-digital-factory.html) · [poster](exports/archive/DF-01-2.0-overview-cutaway-tour-poster.jpg) · [tour frame](exports/archive/DF-01-2.0-overview-cutaway-tour-tour.jpg); full list in [`exports/README.md`](exports/README.md).
 
 ## Current version (EV Sedan Factory)
 
